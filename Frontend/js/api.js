@@ -9,7 +9,7 @@
   const DEFAULT_LOCAL_API_URL = "http://127.0.0.1:8000";
   // Set this to your deployed HTTPS backend URL (e.g. "https://<service>.onrender.com")
   // once the Render Web Service is created, or override via <meta name="skillorax-api-base-url">.
-  const CONFIGURED_PRODUCTION_API_URL = "";
+  const CONFIGURED_PRODUCTION_API_URL = 'https://skillorax-backend.onrender.com';
 
   const config = {
     baseUrl: null,
