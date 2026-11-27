@@ -399,6 +399,12 @@ section{ position:relative; padding:130px 0; }
 .search-box input{ background:none; border:none; outline:none; color:var(--text); width:100%; font-size:.9rem; }
 .search-box i{ color:var(--text-dim); }
 .filter-pills{ display:flex; gap:10px; flex-wrap:wrap; }
+.course-selects{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.course-filter-select{
+  background:var(--surface); border:1px solid var(--border); color:var(--text);
+  border-radius:100px; padding:10px 16px; font-size:.82rem; font-weight:500; outline:none; cursor:pointer;
+}
+.course-filter-select:focus{ border-color:var(--orange); }
 .pill{
   padding:9px 18px; border-radius:100px; background:var(--surface); border:1px solid var(--border);
   font-size:.82rem; font-weight:500; color:var(--text-dim); transition:.3s;
@@ -808,11 +814,11 @@ footer::after{
 .auth-tab.active{ background:var(--orange); color:#0b0b0b; }
 .form-group{ margin-bottom:18px; position:relative; }
 .form-group label{ display:block; font-size:.8rem; margin-bottom:8px; color:var(--text-dim); font-weight:500; }
-.form-group input{
+.form-group input, .form-group select{
   width:100%; padding:13px 16px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
   color:var(--text); outline:none; font-size:.92rem; transition:border-color .3s;
 }
-.form-group input:focus{ border-color:var(--orange); }
+.form-group input:focus, .form-group select:focus{ border-color:var(--orange); }
 .toggle-pass{ position:absolute; right:14px; top:41px; color:var(--text-dim); font-size:.85rem; }
 .form-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; font-size:.82rem; color:var(--text-dim); }
 .form-row label{ display:flex; align-items:center; gap:8px; }
@@ -1082,6 +1088,20 @@ footer::after{
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="text" id="courseSearchInput" placeholder="Search courses...">
       </div>
+      <div class="course-selects">
+        <select class="course-filter-select" id="courseDifficultyFilter" aria-label="Filter by difficulty">
+          <option value="">All Levels</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+        <select class="course-filter-select" id="courseSortSelect" aria-label="Sort courses">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+        </select>
+      </div>
       <div class="filter-pills" id="filterPills"></div>
     </div>
     <div class="course-grid" id="courseGrid"></div>
@@ -1097,37 +1117,33 @@ footer::after{
     <div class="course-modal-body">
       <span class="course-cat-tag" id="cmCat">CATEGORY</span>
       <h2 id="cmTitle">Course Title</h2>
-      <div class="course-meta" style="margin-bottom:0;">
+      <div class="course-meta" style="margin-bottom:0;display:flex;gap:16px;flex-wrap:wrap;color:var(--text-dim);font-size:.88rem;margin-top:6px;">
         <span id="cmInstr"><i class="fa-solid fa-user"></i> Instructor</span>
-        <span class="stars" id="cmRating"><i class="fa-solid fa-star"></i> 4.9</span>
-        <span id="cmStudents"><i class="fa-solid fa-users"></i> 12,000</span>
+        <span id="cmDifficulty"><i class="fa-solid fa-signal"></i> Beginner</span>
         <span id="cmDuration"><i class="fa-solid fa-clock"></i> 32h</span>
       </div>
       <div class="cm-tabs">
         <div class="cm-tab active" data-tab="overview">Overview</div>
         <div class="cm-tab" data-tab="curriculum">Curriculum</div>
+        <div class="cm-tab" data-tab="outcomes">Outcomes</div>
+        <div class="cm-tab" data-tab="prerequisites">Prerequisites</div>
         <div class="cm-tab" data-tab="instructor">Instructor</div>
-        <div class="cm-tab" data-tab="reviews">Reviews</div>
-        <div class="cm-tab" data-tab="certificate">Certificate</div>
       </div>
       <div class="cm-panel active" data-panel="overview">
-        <p id="cmOverview">This course takes you from fundamentals to production-grade projects, with hands-on assignments reviewed by mentors and a capstone project for your portfolio.</p>
+        <p id="cmShortDesc" style="font-weight:500;color:var(--text);margin-bottom:10px;"></p>
+        <p id="cmOverview" style="white-space:pre-line;"></p>
       </div>
       <div class="cm-panel" data-panel="curriculum">
-        <div class="curriculum-item"><span><i class="fa-solid fa-play"></i>Getting Started & Environment Setup</span><span>45 min</span></div>
-        <div class="curriculum-item"><span><i class="fa-solid fa-play"></i>Core Concepts & Fundamentals</span><span>4h 20m</span></div>
-        <div class="curriculum-item"><span><i class="fa-solid fa-play"></i>Real World Projects</span><span>8h 10m</span></div>
-        <div class="curriculum-item"><span><i class="fa-solid fa-play"></i>Advanced Patterns</span><span>6h 40m</span></div>
-        <div class="curriculum-item"><span><i class="fa-solid fa-play"></i>Capstone Project & Certification</span><span>5h 00m</span></div>
+        <div id="cmCurriculumList"><p style="color:var(--text-dim);">Loading curriculum...</p></div>
+      </div>
+      <div class="cm-panel" data-panel="outcomes">
+        <p id="cmOutcomes" style="white-space:pre-line;"></p>
+      </div>
+      <div class="cm-panel" data-panel="prerequisites">
+        <p id="cmPrerequisites" style="white-space:pre-line;"></p>
       </div>
       <div class="cm-panel" data-panel="instructor">
-        <p>Taught by senior engineers with real experience at product companies, focused on practical, job-ready skills rather than theory alone.</p>
-      </div>
-      <div class="cm-panel" data-panel="reviews">
-        <p>Rated consistently high by learners for clarity, project depth and mentor support throughout the program.</p>
-      </div>
-      <div class="cm-panel" data-panel="certificate">
-        <p>Earn a verifiable SkilloraX certificate on completion, shareable directly to LinkedIn and your resume.</p>
+        <p id="cmInstructorBio"></p>
       </div>
       <div style="display:flex; gap:14px; margin-top:30px; align-items:center; flex-wrap:wrap;">
         <div class="price-block"><span class="price-now" id="cmPrice">₹2,499</span><span class="price-old" id="cmOldPrice">₹6,999</span></div>
@@ -1346,10 +1362,8 @@ footer::after{
         </div>
         <nav class="dash-nav">
           <a class="active"><i class="fa-solid fa-house"></i> Overview</a>
-          <a><i class="fa-solid fa-book"></i> My Courses</a>
-          <a><i class="fa-solid fa-certificate"></i> Certificates</a>
+          <a href="my-learning.html"><i class="fa-solid fa-book"></i> My Learning</a>
           <a><i class="fa-solid fa-heart"></i> Wishlist</a>
-          <a><i class="fa-solid fa-gear"></i> Settings</a>
           <a id="dashLogoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
           <a id="dashBackSiteBtn"><i class="fa-solid fa-arrow-left"></i> Back to Site</a>
         </nav>
@@ -1358,31 +1372,22 @@ footer::after{
         <div class="dash-welcome reveal visible">
           <div>
             <h2>Welcome back, <span id="dashWelcomeName" class="grad-text">Champ</span> 👋</h2>
-            <p>You're 3 lessons away from finishing your weekly goal. Keep going!</p>
+            <p id="dashSubtitle">Pick up right where you left off or explore new published courses.</p>
           </div>
-          <button class="btn btn-primary" id="dashContinueBtn">Continue Learning <i class="fa-solid fa-play"></i></button>
+          <a href="my-learning.html" class="btn btn-primary" id="dashContinueBtn">My Learning <i class="fa-solid fa-play"></i></a>
         </div>
         <div class="dash-cards">
-          <div class="dash-card"><h4>Courses Enrolled</h4><div class="big">3</div></div>
-          <div class="dash-card"><h4>Hours Learned</h4><div class="big">42h</div></div>
-          <div class="dash-card"><h4>Certificates</h4><div class="big">1</div></div>
+          <div class="dash-card"><h4>Courses Enrolled</h4><div class="big" id="dashEnrolledCount">0</div></div>
+          <div class="dash-card"><h4>In Progress</h4><div class="big" id="dashActiveCount">0</div></div>
+          <div class="dash-card"><h4>Completed</h4><div class="big" id="dashCompletedCount">0</div></div>
         </div>
         <div>
-          <h3 style="margin-bottom:18px;font-size:1.2rem;">My Courses</h3>
-          <div class="my-course-item">
-            <div class="my-course-thumb" style="background:linear-gradient(135deg,#ff6b00,#7a3200);"><i class="fa-brands fa-react"></i></div>
-            <div class="my-course-info"><h5>React Complete</h5><div class="progress-bar"><div class="progress-fill" style="width:72%;"></div></div></div>
-            <button class="btn btn-ghost btn-sm" id="playerOpenBtn">Continue</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap;">
+            <h3 style="font-size:1.2rem;">My Enrolled Courses</h3>
+            <a href="my-learning.html" class="btn btn-ghost btn-sm">Open Full My Learning</a>
           </div>
-          <div class="my-course-item">
-            <div class="my-course-thumb" style="background:linear-gradient(135deg,#ff6b00,#7a3200);"><i class="fa-brands fa-python"></i></div>
-            <div class="my-course-info"><h5>Python Masterclass</h5><div class="progress-bar"><div class="progress-fill" style="width:44%;"></div></div></div>
-            <button class="btn btn-ghost btn-sm">Continue</button>
-          </div>
-          <div class="my-course-item">
-            <div class="my-course-thumb" style="background:linear-gradient(135deg,#ff6b00,#7a3200);"><i class="fa-solid fa-brain"></i></div>
-            <div class="my-course-info"><h5>AI & Machine Learning</h5><div class="progress-bar"><div class="progress-fill" style="width:18%;"></div></div></div>
-            <button class="btn btn-ghost btn-sm">Continue</button>
+          <div id="dashMyCoursesList">
+            <p style="color:var(--text-dim);font-size:.9rem;">Loading your enrollments...</p>
           </div>
         </div>
       </main>
@@ -1435,13 +1440,13 @@ footer::after{
 
     <!-- LOGIN FORM -->
     <form id="loginForm">
-      <div class="form-group"><label>Email</label><input type="email" id="loginEmail" required></div>
+      <div class="form-group"><label>Username or Email</label><input type="text" id="loginEmail" autocomplete="username" required></div>
       <div class="form-group">
         <label>Password</label>
-        <input type="password" id="loginPassword" required>
+        <input type="password" id="loginPassword" autocomplete="current-password" required>
         <span class="toggle-pass" data-toggle-pass="loginPassword"><i class="fa-solid fa-eye"></i></span>
       </div>
-      <p class="auth-error" id="loginError">Invalid email or password.</p>
+      <p class="auth-error" id="loginError">Invalid username or password.</p>
       <div class="form-row">
         <label><input type="checkbox" id="rememberMe"> Remember me</label>
         <a href="#" data-auth="forgot">Forgot password?</a>
@@ -1458,12 +1463,25 @@ footer::after{
 
     <!-- SIGNUP FORM -->
     <form id="signupForm" class="hidden">
-      <div class="form-group"><label>Full Name</label><input type="text" id="signupName" required></div>
-      <div class="form-group"><label>Email</label><input type="email" id="signupEmail" required></div>
+      <div class="form-group"><label>Username</label><input type="text" id="signupUsername" autocomplete="username" required></div>
+      <div class="form-group"><label>Display Name</label><input type="text" id="signupName" autocomplete="name" required></div>
+      <div class="form-group"><label>Email</label><input type="email" id="signupEmail" autocomplete="email" required></div>
+      <div class="form-group">
+        <label>Account Type</label>
+        <select id="signupRole" required>
+          <option value="learner">Learner</option>
+          <option value="instructor">Instructor</option>
+        </select>
+      </div>
       <div class="form-group">
         <label>Password</label>
-        <input type="password" id="signupPassword" required minlength="6">
+        <input type="password" id="signupPassword" autocomplete="new-password" required minlength="8">
         <span class="toggle-pass" data-toggle-pass="signupPassword"><i class="fa-solid fa-eye"></i></span>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="signupPasswordConfirm" autocomplete="new-password" required minlength="8">
+        <span class="toggle-pass" data-toggle-pass="signupPasswordConfirm"><i class="fa-solid fa-eye"></i></span>
       </div>
       <p class="auth-error" id="signupError">Please fill all fields correctly.</p>
       <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
@@ -1525,6 +1543,10 @@ footer::after{
   </div>
 </div>
 
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/guards.js"></script>
 <script>
 /* ============================================================
    SKILLORAX — APPLICATION SCRIPT
@@ -1552,38 +1574,10 @@ const CATEGORIES = [
   {icon:'fa-solid fa-mobile-screen',name:'App Development',desc:'21 courses'},
 ];
 
-const COURSES = [
-  {id:1,title:'The Complete Web Development Bootcamp',cat:'Web Development',icon:'fa-solid fa-code',instr:'Rohit Sharma',rating:4.9,students:'45.2K',duration:'65h',price:2499,old:8999,demo:true},
-  {id:2,title:'Python for Data Science & Machine Learning',cat:'Python',icon:'fa-brands fa-python',instr:'Ananya Rao',rating:4.8,students:'38.4K',duration:'52h',price:1999,old:6999,demo:true},
-  {id:3,title:'Ultimate AI & Deep Learning Masterclass',cat:'AI & Machine Learning',icon:'fa-solid fa-brain',instr:'Dr. Kabir Mehta',rating:4.9,students:'22.6K',duration:'80h',price:3499,old:9999,demo:true},
-  {id:4,title:'Java Bootcamp',cat:'Java',icon:'fa-brands fa-java',instr:'Suresh Iyer',rating:4.7,students:'12.1K',duration:'55h',price:1799,old:4999,demo:true},
-  {id:5,title:'React Complete',cat:'Web Development',icon:'fa-brands fa-react',instr:'Priya Nair',rating:4.9,students:'19.8K',duration:'40h',price:2299,old:5999,demo:true},
-  {id:6,title:'NodeJS Backend',cat:'Web Development',icon:'fa-brands fa-node',instr:'Arjun Verma',rating:4.6,students:'9.4K',duration:'38h',price:1999,old:4999,demo:false},
-  {id:7,title:'Flutter Development',cat:'App Development',icon:'fa-solid fa-mobile-screen',instr:'Meera Joshi',rating:4.7,students:'8.7K',duration:'45h',price:2199,old:5499,demo:true},
-  {id:8,title:'AWS Cloud Mastery',cat:'Cloud Computing',icon:'fa-brands fa-aws',instr:'Vikram Singh',rating:4.8,students:'11.3K',duration:'50h',price:2999,old:7499,demo:true},
-  {id:9,title:'Cyber Security Fundamentals',cat:'Cyber Security',icon:'fa-solid fa-shield-halved',instr:'Neha Kapoor',rating:4.8,students:'10.5K',duration:'44h',price:2599,old:6499,demo:true},
-  {id:10,title:'Data Structures & Algorithms',cat:'DSA',icon:'fa-solid fa-diagram-project',instr:'Aditya Kumar',rating:4.9,students:'25.1K',duration:'58h',price:1899,old:4999,demo:true},
-  {id:11,title:'C++ for Competitive Programming',cat:'C++',icon:'fa-solid fa-c',instr:'Rajesh Pillai',rating:4.7,students:'14.8K',duration:'52h',price:1799,old:4499,demo:false},
-  {id:12,title:'Data Science with Python',cat:'Data Science',icon:'fa-solid fa-chart-line',instr:'Dr. Sanya Kapoor',rating:4.9,students:'16.3K',duration:'66h',price:2999,old:7999,demo:true},
-  {id:13,title:'Ethical Hacking & Pen Testing',cat:'Cyber Security',icon:'fa-solid fa-user-secret',instr:'Farhan Ali',rating:4.8,students:'9.9K',duration:'48h',price:2799,old:6999,demo:true},
-  {id:14,title:'Azure Cloud Fundamentals',cat:'Cloud Computing',icon:'fa-brands fa-microsoft',instr:'Ritika Chawla',rating:4.6,students:'7.2K',duration:'34h',price:2199,old:5499,demo:false},
-  {id:15,title:'UI/UX Design Masterclass',cat:'UI / UX',icon:'fa-solid fa-pen-ruler',instr:'Ishita Malhotra',rating:4.9,students:'13.5K',duration:'36h',price:1899,old:4999,demo:true},
-  {id:16,title:'Blockchain & Web3 Development',cat:'Blockchain',icon:'fa-solid fa-link',instr:'Karan Oberoi',rating:4.7,students:'6.4K',duration:'40h',price:2999,old:7499,demo:false},
-  {id:17,title:'Android Development with Kotlin',cat:'App Development',icon:'fa-brands fa-android',instr:'Simran Kaur',rating:4.7,students:'10.1K',duration:'46h',price:2199,old:5499,demo:true},
-  {id:18,title:'Deep Learning & Neural Networks',cat:'AI & Machine Learning',icon:'fa-solid fa-network-wired',instr:'Dr. Kabir Mehta',rating:4.9,students:'8.9K',duration:'58h',price:3299,old:8499,demo:true},
-  {id:19,title:'Django & Full-Stack Python',cat:'Python',icon:'fa-brands fa-python',instr:'Ananya Rao',rating:4.7,students:'11.6K',duration:'44h',price:2199,old:5999,demo:false},
-  {id:20,title:'Spring Boot Microservices',cat:'Java',icon:'fa-brands fa-java',instr:'Suresh Iyer',rating:4.6,students:'8.3K',duration:'50h',price:2399,old:5999,demo:true},
-  {id:21,title:'Advanced DSA & System Design',cat:'DSA',icon:'fa-solid fa-diagram-project',instr:'Aditya Kumar',rating:4.9,students:'17.4K',duration:'64h',price:2699,old:6999,demo:true},
-  {id:22,title:'Google Cloud Platform (GCP)',cat:'Cloud Computing',icon:'fa-brands fa-google',instr:'Vikram Singh',rating:4.6,students:'6.8K',duration:'38h',price:2499,old:5999,demo:false},
-  {id:23,title:'Next.js & Full-Stack React',cat:'Web Development',icon:'fa-brands fa-react',instr:'Priya Nair',rating:4.8,students:'12.9K',duration:'42h',price:2399,old:5999,demo:true},
-  {id:24,title:'Product Design with Figma',cat:'UI / UX',icon:'fa-solid fa-pen-ruler',instr:'Ishita Malhotra',rating:4.8,students:'9.1K',duration:'28h',price:1699,old:4499,demo:true},
-  {id:25,title:'Network Security & SOC Operations',cat:'Cyber Security',icon:'fa-solid fa-shield-halved',instr:'Neha Kapoor',rating:4.7,students:'5.9K',duration:'40h',price:2599,old:6499,demo:false},
-  {id:26,title:'Smart Contracts with Solidity',cat:'Blockchain',icon:'fa-solid fa-link',instr:'Karan Oberoi',rating:4.6,students:'4.7K',duration:'32h',price:2799,old:6999,demo:false},
-  {id:27,title:'iOS Development with Swift',cat:'App Development',icon:'fa-brands fa-swift',instr:'Meera Joshi',rating:4.7,students:'6.1K',duration:'42h',price:2299,old:5499,demo:true},
-  {id:28,title:'Machine Learning with TensorFlow',cat:'AI & Machine Learning',icon:'fa-solid fa-brain',instr:'Dr. Sanya Kapoor',rating:4.8,students:'10.7K',duration:'54h',price:2999,old:7499,demo:true},
-  {id:29,title:'Business Analytics & Power BI',cat:'Data Science',icon:'fa-solid fa-chart-line',instr:'Rohan Desai',rating:4.6,students:'7.8K',duration:'30h',price:1799,old:4499,demo:false},
-  {id:30,title:'DevOps & CI/CD Pipelines',cat:'Cloud Computing',icon:'fa-solid fa-infinity',instr:'Vikram Singh',rating:4.7,students:'8.5K',duration:'36h',price:2599,old:6499,demo:true},
-];
+const CAT_ICONS = {'Web Development':'fa-solid fa-code','AI & Machine Learning':'fa-solid fa-robot','Python':'fa-brands fa-python','Java':'fa-brands fa-java','C++':'fa-solid fa-c','Data Science':'fa-solid fa-chart-line','Cyber Security':'fa-solid fa-shield-halved','Cloud Computing':'fa-solid fa-cloud','UI / UX':'fa-solid fa-pen-ruler','DSA':'fa-solid fa-diagram-project','Blockchain':'fa-solid fa-link','App Development':'fa-solid fa-mobile-screen'};
+const esc = window.SkilloraXAPI.escapeHtml;
+const CoursesAPI = window.SkilloraXAPI.courses;
+let COURSES = [];
 
 const TIMELINE_DATA = [
   {icon:'fa-solid fa-circle-play',title:'Free Live Demos',text:'Experience our teaching methodology firsthand with a 100% free, zero-obligation live demo class.'},
@@ -1640,7 +1634,7 @@ function lsSet(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }
 function showToast(msg, icon){
   const el = document.createElement('div');
   el.className = 'toast';
-  el.innerHTML = `<i class="fa-solid ${icon || 'fa-circle-check'}"></i><span>${msg}</span>`;
+  el.innerHTML = `<i class="fa-solid ${icon || 'fa-circle-check'}"></i><span>${esc(msg)}</span>`;
   $('#toast-container').appendChild(el);
   requestAnimationFrame(()=> el.classList.add('show'));
   setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=> el.remove(), 500); }, 3500);
@@ -1809,115 +1803,151 @@ document.addEventListener('DOMContentLoaded', initRevealObserver);
 })();
 
 /* ------------------------------------------------------------
-   8. COURSES: render, search, filter, wishlist
+   8. COURSES: API fetch, search, filter, sort, pagination, wishlist
    ------------------------------------------------------------ */
-let wishlist = lsGet('texa_wishlist', []);
-let visibleCount = 6;
+let wishlist = lsGet('texa_wishlist', []).filter(x=> typeof x === 'number' || (x && typeof x === 'object'));
+let currentPage = 1;
+let hasNextPage = false;
 let activeFilter = 'All';
+let activeDifficulty = '';
+let activeSort = 'newest';
 let searchTerm = '';
+let isLoadingCourses = false;
+let coursesLoadError = '';
+let searchDebounceTimer = null;
+
+function courseThumbClass(cat){
+  if(!cat) return 'thumb-green';
+  if(cat.includes('Web') || cat.includes('App') || cat.includes('Cloud') || cat.includes('UI')) return 'thumb-blue';
+  if(cat.includes('Python') || cat.includes('Data') || cat.includes('Java')) return 'thumb-yellow';
+  if(cat.includes('AI') || cat.includes('Cyber') || cat.includes('DSA') || cat.includes('Blockchain')) return 'thumb-purple';
+  return 'thumb-green';
+}
+
+function isCourseWished(id){
+  return wishlist.some(item=> (typeof item === 'object' ? item.id : item) === id);
+}
 
 function courseCardHTML(c){
-  const isWished = wishlist.includes(c.id);
-  
-  let thumbClass = 'thumb-green';
-  if(c.cat.includes('Web') || c.cat.includes('App') || c.cat.includes('Cloud') || c.cat.includes('UI')) thumbClass = 'thumb-blue';
-  else if(c.cat.includes('Python') || c.cat.includes('Data') || c.cat.includes('Java')) thumbClass = 'thumb-yellow';
-  else if(c.cat.includes('AI') || c.cat.includes('Cyber') || c.cat.includes('DSA') || c.cat.includes('Blockchain')) thumbClass = 'thumb-purple';
-
-  const lessons = Math.floor(parseInt(c.duration) * 6.5);
-  const projects = Math.floor(c.price / 150) + 5;
-  const level = c.price > 2500 ? 'Advanced' : (c.price < 2000 ? 'Intermediate' : 'Beginner to Advanced');
+  const isWished = isCourseWished(c.id);
+  const cat = c.category || 'General';
+  const icon = CAT_ICONS[cat] || 'fa-solid fa-book';
+  const thumbClass = courseThumbClass(cat);
+  const instrName = c.instructor ? (c.instructor.display_name || c.instructor.username) : 'SkilloraX Instructor';
+  const priceNum = Number(c.price || 0);
+  const priceText = priceNum === 0 ? 'Free' : `₹${priceNum.toLocaleString('en-IN')}`;
+  const thumbInner = c.thumbnail_url
+    ? `<img src="${esc(c.thumbnail_url)}" alt="${esc(c.title)}" style="width:100%;height:100%;object-fit:cover;">`
+    : `<i class="${icon}"></i>`;
 
   return `
   <div class="course-card reveal-scale" data-id="${c.id}">
     <div class="course-thumb ${thumbClass}">
-      <div class="bestseller-badge"><i class="fa-solid fa-fire"></i> BESTSELLER</div>
-      <button class="wishlist-btn ${isWished?'active':''}" data-wish="${c.id}"><i class="fa-solid fa-heart"></i></button>
-      <i class="${c.icon}"></i>
+      <div class="bestseller-badge"><i class="fa-solid fa-circle-check"></i> ${esc(c.difficulty_label || c.difficulty_level || 'Course')}</div>
+      <button class="wishlist-btn ${isWished?'active':''}" data-wish="${c.id}" title="Save to wishlist"><i class="fa-solid fa-heart"></i></button>
+      ${thumbInner}
     </div>
     <div class="course-body">
       <div class="course-top-row">
-        <span class="course-cat-tag">${c.cat}</span>
-        <span class="course-level">${level}</span>
+        <span class="course-cat-tag">${esc(cat)}</span>
+        <span class="course-level">${esc(c.duration || '')}</span>
       </div>
-      <h4>${c.title}</h4>
-      <p class="course-instr"><i class="fa-solid fa-user"></i> ${c.instr}</p>
-      
+      <h4>${esc(c.title)}</h4>
+      <p class="course-instr"><i class="fa-solid fa-user"></i> ${esc(instrName)}</p>
+      <p style="font-size:.82rem;color:var(--text-dim);line-height:1.55;margin-bottom:18px;">${esc(c.short_description || '')}</p>
+
       <div class="course-stats-row">
-        <div class="course-stat-pill"><i class="fa-solid fa-star"></i> ${c.rating}</div>
-        <div class="course-stat-pill"><i class="fa-solid fa-users"></i> ${c.students}</div>
-        <div class="course-stat-pill"><i class="fa-solid fa-clock"></i> ${c.duration}</div>
+        <div class="course-stat-pill"><i class="fa-solid fa-signal"></i> ${esc(c.difficulty_label || c.difficulty_level || 'Beginner')}</div>
+        <div class="course-stat-pill"><i class="fa-solid fa-clock"></i> ${esc(c.duration || 'Self-paced')}</div>
       </div>
-      
-      <ul class="course-features">
-        <li><i class="fa-solid fa-book-open"></i> ${lessons} Lessons & ${projects} Projects</li>
-        <li><i class="fa-solid fa-certificate"></i> Certificate Included</li>
-        <li><i class="fa-solid fa-tower-broadcast"></i> Live Classes</li>
-      </ul>
-      
+
       <div class="course-footer">
         <div class="price-block">
-          <span class="price-now">₹${c.price.toLocaleString('en-IN')}</span>
-          <span class="price-old">₹${c.old.toLocaleString('en-IN')}</span>
+          <span class="price-now">${priceText}</span>
         </div>
-        <button class="btn-enroll" data-enroll="${c.id}">Enroll</button>
+        <button class="btn-enroll" data-enroll="${c.id}">View Details</button>
       </div>
     </div>
   </div>`;
 }
 
-function getFilteredCourses(){
-  return COURSES.filter(c=>{
-    const matchCat = activeFilter === 'All' || c.cat === activeFilter;
-    const matchSearch = c.title.toLowerCase().includes(searchTerm.toLowerCase()) || c.cat.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchCat && matchSearch;
-  });
-}
-
 function renderCourses(){
   const grid = $('#courseGrid');
-  const filtered = getFilteredCourses();
-  grid.innerHTML = filtered.slice(0, visibleCount).map(courseCardHTML).join('') ||
-    `<p style="grid-column:1/-1;text-align:center;color:var(--text-dim);padding:40px 0;">No courses match your search.</p>`;
-  $('#loadMoreBtn').style.display = filtered.length > visibleCount ? 'inline-flex' : 'none';
-  
-  initRevealObserver(); // Crucial call to animate dynamically added courses!
+  if(isLoadingCourses && COURSES.length === 0){
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-dim);padding:48px 0;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--orange);font-size:1.6rem;margin-bottom:12px;display:block;"></i>Loading published courses...</div>`;
+    $('#loadMoreBtn').style.display = 'none';
+    return;
+  }
+  if(coursesLoadError && COURSES.length === 0){
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-dim);padding:44px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);"><i class="fa-solid fa-triangle-exclamation" style="color:var(--orange);font-size:1.8rem;margin-bottom:12px;display:block;"></i><p style="margin-bottom:16px;">${esc(coursesLoadError)}</p><button class="btn btn-primary btn-sm" id="retryCoursesBtn">Retry</button></div>`;
+    const retryBtn = $('#retryCoursesBtn');
+    if(retryBtn) retryBtn.addEventListener('click', ()=> fetchPublicCourses(1, false));
+    $('#loadMoreBtn').style.display = 'none';
+    return;
+  }
+
+  grid.innerHTML = COURSES.map(courseCardHTML).join('') ||
+    `<p style="grid-column:1/-1;text-align:center;color:var(--text-dim);padding:40px 0;">No published courses match your filters yet.</p>`;
+  $('#loadMoreBtn').style.display = hasNextPage ? 'inline-flex' : 'none';
+  $('#loadMoreBtn').disabled = isLoadingCourses;
+
+  initRevealObserver();
 
   $all('[data-wish]', grid).forEach(btn=>{
     btn.addEventListener('click', (e)=>{
       e.stopPropagation();
-      const id = parseInt(btn.dataset.wish);
-      toggleWishlist(id);
+      toggleWishlist(parseInt(btn.dataset.wish, 10));
     });
   });
-  
+
   $all('[data-enroll]', grid).forEach(btn=>{
     btn.addEventListener('click', (e)=>{
       e.stopPropagation();
-      handleEnroll(parseInt(btn.dataset.enroll));
+      openCourseModal(parseInt(btn.dataset.enroll, 10));
     });
   });
-  
-  $all('[data-book-demo]', grid).forEach(btn=>{
-    btn.addEventListener('click', (e)=>{
-      e.stopPropagation();
-      const c = COURSES.find(x => x.id === parseInt(btn.dataset.bookDemo));
-      document.getElementById('demo').scrollIntoView({behavior: 'smooth'});
-      setTimeout(() => {
-          const select = $('#demoTrackSelect');
-          if(select) { select.value = c.cat; select.style.borderColor = 'var(--orange)'; }
-      }, 800);
-    });
-  });
-  
+
   $all('.course-card', grid).forEach(card=>{
-    card.addEventListener('click', ()=> openCourseModal(parseInt(card.dataset.id)));
+    card.addEventListener('click', ()=> openCourseModal(parseInt(card.dataset.id, 10)));
   });
 }
 
+async function fetchPublicCourses(page, append){
+  isLoadingCourses = true;
+  coursesLoadError = '';
+  if(!append) renderCourses();
+
+  try {
+    const data = await CoursesAPI.listPublic({
+      page: page || 1,
+      page_size: 6,
+      search: searchTerm,
+      category: activeFilter === 'All' ? '' : activeFilter,
+      difficulty: activeDifficulty,
+      sort: activeSort,
+    });
+    const results = data && Array.isArray(data.results) ? data.results : [];
+    COURSES = append ? COURSES.concat(results) : results;
+    currentPage = page || 1;
+    hasNextPage = Boolean(data && data.next);
+  } catch (err) {
+    coursesLoadError = (err && err.message) ? err.message : 'Unable to load courses from the server.';
+    if(!append) COURSES = [];
+    hasNextPage = false;
+  } finally {
+    isLoadingCourses = false;
+    renderCourses();
+  }
+}
+
 function toggleWishlist(id){
-  if(wishlist.includes(id)) wishlist = wishlist.filter(x=>x!==id);
-  else { wishlist.push(id); showToast('Added to wishlist','fa-heart'); }
+  if(isCourseWished(id)){
+    wishlist = wishlist.filter(x=> (typeof x === 'object' ? x.id : x) !== id);
+  } else {
+    const c = COURSES.find(x=> x.id === id);
+    wishlist.push(c ? { id: c.id, title: c.title, price: c.price, category: c.category } : id);
+    showToast('Added to wishlist','fa-heart');
+  }
   lsSet('texa_wishlist', wishlist);
   renderCourses();
   renderWishlistPanel();
@@ -1935,101 +1965,317 @@ function renderWishlistPanel(){
   }
   dot.classList.remove('hidden');
   if(mmDot) mmDot.classList.remove('hidden');
-  container.innerHTML = wishlist.map(id=>{
-    const c = COURSES.find(x=>x.id===id);
-    if(!c) return '';
-    return `<div class="dd-item"><i class="${c.icon}"></i><div>${c.title}<br><span style="color:var(--text-dim);font-size:.78rem;">₹${c.price}</span></div></div>`;
-  }).join('');
+  container.innerHTML = wishlist.map(item=>{
+    const obj = typeof item === 'object' ? item : COURSES.find(x=> x.id === item);
+    if(!obj) return '';
+    const icon = CAT_ICONS[obj.category] || 'fa-solid fa-book';
+    return `<div class="dd-item"><i class="${icon}"></i><div>${esc(obj.title)}<br><span style="color:var(--text-dim);font-size:.78rem;">₹${Number(obj.price||0).toLocaleString('en-IN')}</span></div></div>`;
+  }).join('') || `<p style="padding:14px;font-size:.82rem;color:var(--text-dim)">No courses saved yet.</p>`;
 }
 
-function handleEnroll(id){
-  const user = lsGet('texa_current_user', null);
-  if(!user){ openAuthModal('login'); showToast('Please login to enroll','fa-lock'); return; }
-  showToast('Enrolled successfully! Check your dashboard.', 'fa-graduation-cap');
+const EnrollmentsAPI = window.SkilloraXAPI.enrollments;
+const PaymentsAPI = window.SkilloraXAPI.payments;
+let pendingCourseActionId = null;
+
+function setEnrollBtnState(btn, label, disabled){
+  if(!btn) return;
+  btn.textContent = label;
+  btn.disabled = Boolean(disabled);
+}
+
+async function startRazorpayCheckout(course, enrollBtn){
+  const courseId = typeof course === 'object' ? course.id : course;
+  const fallbackLabel = 'Enroll Now';
+  let checkoutOpened = false;
+  setEnrollBtnState(enrollBtn, 'Preparing Checkout...', true);
+
+  try {
+    const currentUser = window.SkilloraXAuth
+      ? ((await window.SkilloraXAuth.fetchMe()) || window.SkilloraXAuth.getCachedUser())
+      : null;
+    if(!currentUser || window.SkilloraXAuth.getEffectiveRole(currentUser) !== 'learner'){
+      showToast('Please login with a learner account to purchase courses.', 'fa-lock');
+      return;
+    }
+
+    const orderData = await PaymentsAPI.createOrder(courseId);
+    if(!orderData || !orderData.razorpay_order_id || !orderData.razorpay_key_id){
+      throw new Error('Incomplete Razorpay order details returned from server.');
+    }
+
+    if(typeof window.Razorpay !== 'function'){
+      throw new Error('Razorpay Checkout script failed to load. Check your internet connection and retry.');
+    }
+
+    let checkoutSettled = false;
+
+    const options = {
+      key: orderData.razorpay_key_id,
+      amount: orderData.amount,
+      currency: orderData.currency || 'INR',
+      name: 'SkilloraX',
+      description: (orderData.course && orderData.course.title) || (typeof course === 'object' ? course.title : 'Course Enrollment'),
+      order_id: orderData.razorpay_order_id,
+      prefill: {
+        name: currentUser.display_name || currentUser.username || '',
+        email: currentUser.email || '',
+      },
+      theme: {
+        color: '#ff6b00',
+      },
+      modal: {
+        ondismiss: function(){
+          if(!checkoutSettled){
+            setEnrollBtnState(enrollBtn, 'Retry Payment', false);
+            showToast('Checkout closed before completion. You can retry payment anytime.', 'fa-circle-info');
+          }
+        },
+      },
+      handler: async function(rzpResponse){
+        checkoutSettled = true;
+        setEnrollBtnState(enrollBtn, 'Verifying Payment...', true);
+        try {
+          const verifyRes = await PaymentsAPI.verify({
+            razorpay_order_id: rzpResponse.razorpay_order_id,
+            razorpay_payment_id: rzpResponse.razorpay_payment_id,
+            razorpay_signature: rzpResponse.razorpay_signature,
+          });
+          const enrollment = verifyRes && verifyRes.enrollment;
+          showToast((verifyRes && verifyRes.message) || 'Payment verified! Course unlocked.', 'fa-circle-check');
+          if(enrollBtn && enrollment){
+            enrollBtn.textContent = 'Continue Learning';
+            enrollBtn.disabled = false;
+            enrollBtn.onclick = ()=>{ window.location.href = `learning.html?enrollment=${enrollment.id}`; };
+          }
+          setTimeout(()=>{
+            closeModal('#courseModal');
+            window.location.href = enrollment ? `learning.html?enrollment=${enrollment.id}` : 'my-learning.html';
+          }, 900);
+        } catch (verifyErr) {
+          setEnrollBtnState(enrollBtn, 'Retry Payment', false);
+          showToast((verifyErr && verifyErr.message) || 'Payment verification failed. No enrollment was granted.', 'fa-shield-halved');
+        }
+      },
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.on('payment.failed', function(failEvent){
+      checkoutSettled = true;
+      setEnrollBtnState(enrollBtn, 'Retry Payment', false);
+      const reason = (failEvent && failEvent.error && failEvent.error.description) || 'Payment failed at Razorpay.';
+      showToast(reason, 'fa-circle-xmark');
+    });
+    rzp.open();
+    checkoutOpened = true;
+  } catch (err) {
+    showToast(err && err.message ? err.message : 'Unable to start Razorpay checkout.', 'fa-triangle-exclamation');
+  } finally {
+    if(!checkoutOpened){
+      setEnrollBtnState(enrollBtn, fallbackLabel, false);
+    }
+  }
+}
+
+async function handleEnroll(course){
+  const courseId = typeof course === 'object' ? course.id : course;
+  if(!window.SkilloraXAuth || !window.SkilloraXAuth.isAuthenticated()){
+    pendingCourseActionId = courseId;
+    closeModal('#courseModal');
+    openAuthModal('login');
+    showToast('Please login as a learner to enroll.','fa-lock');
+    return;
+  }
+
+  const role = window.SkilloraXAuth.getEffectiveRole();
+  if(role !== 'learner'){
+    showToast('Only learner accounts can enroll in courses.', 'fa-shield-halved');
+    return;
+  }
+
+  const enrollBtn = $('#cmEnrollBtn');
+  const priceNum = Number((typeof course === 'object' ? course.price : 0) || 0);
+  if(priceNum > 0){
+    await startRazorpayCheckout(course, enrollBtn);
+    return;
+  }
+
+  if(enrollBtn) enrollBtn.disabled = true;
+  try {
+    const res = await EnrollmentsAPI.enroll(courseId);
+    const enrollment = res && res.enrollment;
+    showToast(res && res.message ? res.message : 'Enrolled successfully!', 'fa-graduation-cap');
+    if(enrollBtn && enrollment){
+      enrollBtn.textContent = 'Continue Learning';
+      enrollBtn.disabled = false;
+      enrollBtn.onclick = ()=>{ window.location.href = `learning.html?enrollment=${enrollment.id}`; };
+    }
+  } catch (err) {
+    if(enrollBtn) enrollBtn.disabled = false;
+    if(err && err.status === 402){
+      await startRazorpayCheckout(course, enrollBtn);
+    } else {
+      showToast(err && err.message ? err.message : 'Unable to enroll in this course.', 'fa-triangle-exclamation');
+    }
+  }
 }
 
 function applyFilter(name){
   activeFilter = name;
   $all('.pill').forEach(p=> p.classList.toggle('active', p.dataset.pill === name));
-  visibleCount = 6;
-  renderCourses();
+  fetchPublicCourses(1, false);
 }
 
 (function initFilterPills(){
   const pillsWrap = $('#filterPills');
-  const cats = ['All', ...new Set(COURSES.map(c=>c.cat))];
-  pillsWrap.innerHTML = cats.map(c=>`<button class="pill ${c==='All'?'active':''}" data-pill="${c}">${c}</button>`).join('');
+  const cats = ['All', ...CATEGORIES.map(c=> c.name)];
+  pillsWrap.innerHTML = cats.map(c=>`<button class="pill ${c==='All'?'active':''}" data-pill="${esc(c)}">${esc(c)}</button>`).join('');
   $all('.pill', pillsWrap).forEach(p=> p.addEventListener('click', ()=> applyFilter(p.dataset.pill)));
 })();
 
 $('#courseSearchInput').addEventListener('input', (e)=>{
   searchTerm = e.target.value;
-  visibleCount = 6;
-  renderCourses();
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(()=> fetchPublicCourses(1, false), 280);
 });
-
+$('#courseDifficultyFilter').addEventListener('change', (e)=>{
+  activeDifficulty = e.target.value;
+  fetchPublicCourses(1, false);
+});
+$('#courseSortSelect').addEventListener('change', (e)=>{
+  activeSort = e.target.value;
+  fetchPublicCourses(1, false);
+});
 $('#loadMoreBtn').addEventListener('click', ()=>{
-  visibleCount += 6;
-  renderCourses();
+  if(hasNextPage && !isLoadingCourses){
+    fetchPublicCourses(currentPage + 1, true);
+  }
 });
 
-renderCourses();
+fetchPublicCourses(1, false);
 renderWishlistPanel();
 
 /* Global search overlay */
+let globalSearchTimer = null;
 function runGlobalSearch(term, resultsEl){
-  const lower = term.toLowerCase();
-  const results = COURSES.filter(c=> c.title.toLowerCase().includes(lower) || c.cat.toLowerCase().includes(lower));
-  resultsEl.innerHTML = term.length===0 ? '' : (results.length ? results.map(c=>`
-    <div style="display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;cursor:pointer;" class="search-result-item" data-id="${c.id}">
-      <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--orange),#3a1900);display:flex;align-items:center;justify-content:center;"><i class="${c.icon}"></i></div>
-      <div><div style="font-weight:600;font-size:.9rem;">${c.title}</div><div style="font-size:.78rem;color:var(--text-dim);">${c.cat} · ₹${c.price}</div></div>
-    </div>`).join('') : `<p style="color:var(--text-dim);font-size:.85rem;padding:10px;">No results found.</p>`);
-  $all('.search-result-item', resultsEl).forEach(item=>{
-    item.addEventListener('click', ()=>{
-      closeAllModals();
-      document.getElementById('courses').scrollIntoView({behavior:'smooth'});
-      setTimeout(()=> openCourseModal(parseInt(item.dataset.id)), 500);
-    });
-  });
+  clearTimeout(globalSearchTimer);
+  const q = term.trim();
+  if(!q){ resultsEl.innerHTML = ''; return; }
+  resultsEl.innerHTML = `<p style="color:var(--text-dim);font-size:.85rem;padding:10px;">Searching...</p>`;
+  globalSearchTimer = setTimeout(async ()=>{
+    try {
+      const data = await CoursesAPI.listPublic({ search: q, page_size: 6 });
+      const results = (data && data.results) || [];
+      resultsEl.innerHTML = results.length ? results.map(c=>{
+        const icon = CAT_ICONS[c.category] || 'fa-solid fa-book';
+        return `
+        <div style="display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;cursor:pointer;" class="search-result-item" data-id="${c.id}">
+          <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--orange),#3a1900);display:flex;align-items:center;justify-content:center;"><i class="${icon}"></i></div>
+          <div><div style="font-weight:600;font-size:.9rem;">${esc(c.title)}</div><div style="font-size:.78rem;color:var(--text-dim);">${esc(c.category)} · ₹${Number(c.price||0).toLocaleString('en-IN')}</div></div>
+        </div>`;
+      }).join('') : `<p style="color:var(--text-dim);font-size:.85rem;padding:10px;">No published courses found.</p>`;
+      $all('.search-result-item', resultsEl).forEach(item=>{
+        item.addEventListener('click', ()=>{
+          closeAllModals();
+          document.getElementById('courses').scrollIntoView({behavior:'smooth'});
+          setTimeout(()=> openCourseModal(parseInt(item.dataset.id, 10)), 400);
+        });
+      });
+    } catch (_err) {
+      resultsEl.innerHTML = `<p style="color:#ff8080;font-size:.85rem;padding:10px;">Unable to search courses right now.</p>`;
+    }
+  }, 280);
 }
 $('#globalSearchInput').addEventListener('input', (e)=> runGlobalSearch(e.target.value, $('#globalSearchResults')));
 
 /* ------------------------------------------------------------
    9. COURSE MODAL
    ------------------------------------------------------------ */
-function openCourseModal(id){
-  const c = COURSES.find(x=>x.id===id);
-  if(!c) return;
-  $('#cmHero').innerHTML = `<i class="${c.icon}"></i>`;
-  $('#cmHero').style.background = 'linear-gradient(135deg, var(--orange), #3a1900)';
-  $('#cmCat').textContent = c.cat;
-  $('#cmTitle').textContent = c.title;
-  $('#cmInstr').innerHTML = `<i class="fa-solid fa-user"></i> ${c.instr}`;
-  $('#cmRating').innerHTML = `<i class="fa-solid fa-star"></i> ${c.rating}`;
-  $('#cmStudents').innerHTML = `<i class="fa-solid fa-users"></i> ${c.students}`;
-  $('#cmDuration').innerHTML = `<i class="fa-solid fa-clock"></i> ${c.duration}`;
-  $('#cmPrice').textContent = '₹' + c.price.toLocaleString('en-IN');
-  $('#cmOldPrice').textContent = '₹' + c.old.toLocaleString('en-IN');
-  
-  const actionBtns = $('#cmActionBtns');
-  actionBtns.innerHTML = '';
-  if(c.demo) {
-      actionBtns.innerHTML += `<button class="btn btn-ghost" id="cmDemoBtn" style="border-color:var(--orange); color:var(--orange);">Book Free Demo</button>`;
-  }
-  actionBtns.innerHTML += `<button class="btn btn-primary" id="cmEnrollBtn">Enroll Now</button>`;
+async function openCourseModal(id){
+  let c = COURSES.find(x=> x.id === id);
+  let sections = [];
+  let isEnrolled = false;
+  let enrollmentId = null;
 
-  $('#cmEnrollBtn').onclick = ()=> handleEnroll(c.id);
-  
-  if(c.demo) {
-      $('#cmDemoBtn').onclick = () => {
-          closeModal('#courseModal');
-          document.getElementById('demo').scrollIntoView({behavior: 'smooth'});
-          setTimeout(() => {
-              const select = $('#demoTrackSelect');
-              if(select) { select.value = c.cat; select.focus(); }
-          }, 600);
-      };
+  try {
+    const curr = await CoursesAPI.getCurriculum(id);
+    if(curr){
+      if(curr.course) c = curr.course;
+      sections = Array.isArray(curr.sections) ? curr.sections : [];
+      isEnrolled = Boolean(curr.is_enrolled);
+      enrollmentId = curr.enrollment_id || null;
+    }
+  } catch (_err) {
+    try {
+      const detail = await CoursesAPI.getDetail(id);
+      if(detail && detail.course) c = detail.course;
+    } catch (_err2) {}
+  }
+  if(!c){ showToast('Course details unavailable.', 'fa-triangle-exclamation'); return; }
+
+  const icon = CAT_ICONS[c.category] || 'fa-solid fa-book';
+  const instrName = c.instructor ? (c.instructor.display_name || c.instructor.username) : 'SkilloraX Instructor';
+  $('#cmHero').innerHTML = c.thumbnail_url
+    ? `<img src="${esc(c.thumbnail_url)}" alt="${esc(c.title)}" style="width:100%;height:100%;object-fit:cover;position:relative;z-index:0;">`
+    : `<i class="${icon}"></i>`;
+  $('#cmHero').style.background = 'linear-gradient(135deg, var(--orange), #3a1900)';
+  $('#cmCat').textContent = c.category || 'Course';
+  $('#cmTitle').textContent = c.title || '';
+  $('#cmInstr').innerHTML = `<i class="fa-solid fa-user"></i> ${esc(instrName)}`;
+  $('#cmDifficulty').innerHTML = `<i class="fa-solid fa-signal"></i> ${esc(c.difficulty_label || c.difficulty_level || 'Beginner')}`;
+  $('#cmDuration').innerHTML = `<i class="fa-solid fa-clock"></i> ${esc(c.duration || 'Self-paced')}`;
+  $('#cmShortDesc').textContent = c.short_description || '';
+  $('#cmOverview').textContent = c.description || '';
+  $('#cmOutcomes').textContent = c.learning_outcomes || 'Hands-on practical projects and core concepts covered step by step.';
+  $('#cmPrerequisites').textContent = c.prerequisites || 'No strict prerequisites specified.';
+  $('#cmInstructorBio').textContent = `Taught by ${instrName} on SkilloraX.`;
+  const priceNum = Number(c.price || 0);
+  $('#cmPrice').textContent = priceNum === 0 ? 'Free' : '₹' + priceNum.toLocaleString('en-IN');
+  $('#cmOldPrice').textContent = '';
+
+  const currContainer = $('#cmCurriculumList');
+  if(!sections.length){
+    currContainer.innerHTML = `<p style="color:var(--text-dim);">Curriculum sections are being prepared by the instructor.</p>`;
+  } else {
+    const lIcon = { video: 'fa-solid fa-circle-play', text: 'fa-solid fa-file-lines', resource: 'fa-solid fa-paperclip' };
+    currContainer.innerHTML = sections.map((sec, idx)=> {
+      const lessons = sec.lessons || [];
+      const lessonsHtml = lessons.length ? lessons.map((les)=> `
+        <div class="curriculum-item">
+          <span><i class="${lIcon[les.lesson_type] || 'fa-solid fa-play'}"></i>${esc(les.title)}</span>
+          <span style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:.78rem;">${Number(les.duration_minutes||0)} min</span>
+            ${les.is_preview ? `<a href="learning.html?previewCourse=${c.id}&lesson=${les.id}" class="btn btn-ghost btn-sm" style="padding:4px 12px;font-size:.74rem;border-color:var(--orange);color:var(--orange);">Preview</a>` : '<i class="fa-solid fa-lock" style="font-size:.78rem;opacity:.6;"></i>'}
+          </span>
+        </div>
+      `).join('') : `<p style="font-size:.82rem;color:var(--text-dim);padding:6px 0;">No lessons in this section yet.</p>`;
+      return `
+        <div style="margin-bottom:18px;">
+          <h4 style="font-size:.96rem;color:var(--text);margin-bottom:6px;">Section ${idx+1}: ${esc(sec.title)}</h4>
+          ${lessonsHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  const actionBtns = $('#cmActionBtns');
+  if(isEnrolled && enrollmentId){
+    actionBtns.innerHTML = `
+      <a href="learning.html?enrollment=${enrollmentId}" class="btn btn-primary" id="cmContinueBtn">Continue Learning <i class="fa-solid fa-play"></i></a>
+    `;
+  } else {
+    actionBtns.innerHTML = `
+      <button class="btn btn-ghost" id="cmDemoBtn" style="border-color:var(--orange); color:var(--orange);">Book Free Demo</button>
+      <button class="btn btn-primary" id="cmEnrollBtn">${priceNum === 0 ? 'Enroll Free' : 'Enroll Now'}</button>
+    `;
+    $('#cmEnrollBtn').onclick = ()=> handleEnroll(c);
+    $('#cmDemoBtn').onclick = ()=>{
+      closeModal('#courseModal');
+      document.getElementById('demo').scrollIntoView({behavior: 'smooth'});
+      setTimeout(()=>{
+        const select = $('#demoTrackSelect');
+        if(select && c.category){ select.value = c.category; select.focus(); }
+      }, 600);
+    };
   }
 
   openModal('#courseModal');
@@ -2104,8 +2350,7 @@ setInterval(()=>{ reviewOffset = (reviewOffset+1)%REVIEWS_DATA.length; renderRev
   initRevealObserver(); // Animate these items immediately!
   
   $all('.pricing-cta-btn').forEach(btn=> btn.addEventListener('click', ()=>{
-    const user = lsGet('texa_current_user', null);
-    if(!user){ openAuthModal('signup'); return; }
+    if(!window.SkilloraXAuth || !window.SkilloraXAuth.isAuthenticated()){ openAuthModal('signup'); return; }
     showToast('Plan activated! Welcome aboard.', 'fa-crown');
   }));
 })();
@@ -2196,8 +2441,11 @@ $('#mmJoinBtn').addEventListener('click', ()=>{
 });
 
 /* ------------------------------------------------------------
-   13. AUTH SYSTEM (localStorage)
+   13. AUTH SYSTEM (Django REST + JWT)
    ------------------------------------------------------------ */
+const Auth = window.SkilloraXAuth;
+const Guards = window.SkilloraXGuards;
+
 function openAuthModal(tab){
   switchAuthTab(tab || 'login');
   openModal('#authModal');
@@ -2214,6 +2462,8 @@ function switchAuthTab(tab){
   $('#loginForm').style.display = tab==='login' ? 'block':'none';
   $('#signupForm').style.display = tab==='signup' ? 'block':'none';
   $('#forgotForm').style.display = tab==='forgot' ? 'block':'none';
+  $('#loginError').style.display = 'none';
+  $('#signupError').style.display = 'none';
 }
 $all('.auth-tab').forEach(t=> t.addEventListener('click', ()=> switchAuthTab(t.dataset.auth)));
 $all('[data-auth]').forEach(el=>{
@@ -2229,52 +2479,157 @@ $all('[data-toggle-pass]').forEach(span=>{
   });
 });
 
-function getUsers(){ return lsGet('texa_users', []); }
-function saveUsers(users){ lsSet('texa_users', users); }
+function setAuthButtonsLoggedOut(){
+  $('#loginNavBtn').textContent = 'Login';
+  $('#loginNavBtn').onclick = ()=> openAuthModal('login');
+  $('#joinNavBtn').textContent = 'Join Now';
+  $('#joinNavBtn').onclick = ()=> openAuthModal('signup');
+  $('#mmLoginBtn').textContent = 'Login';
+  $('#mmLoginBtn').onclick = ()=> { $('#mobile-menu').classList.remove('open'); document.body.style.overflow='auto'; openAuthModal('login'); };
+  $('#mmJoinBtn').textContent = 'Join Now';
+  $('#mmJoinBtn').onclick = ()=> { $('#mobile-menu').classList.remove('open'); document.body.style.overflow='auto'; openAuthModal('signup'); };
+}
 
-$('#signupForm').addEventListener('submit', (e)=>{
+function setAuthButtonsLoggedIn(user){
+  const openUserDestination = ()=>{
+    const role = Auth.getEffectiveRole(user);
+    if(role === 'learner'){
+      window.location.href = 'my-learning.html';
+      return;
+    }
+    if(!Guards.routeUserByRole(user)){
+      enterDashboard(user);
+    }
+  };
+  $('#loginNavBtn').textContent = Auth.getEffectiveRole(user) === 'learner' ? 'My Learning' : 'Dashboard';
+  $('#loginNavBtn').onclick = openUserDestination;
+  $('#joinNavBtn').textContent = 'My Account';
+  $('#joinNavBtn').onclick = ()=> {
+    if(!Guards.routeUserByRole(user)){
+      enterDashboard(user);
+    }
+  };
+  $('#mmLoginBtn').textContent = Auth.getEffectiveRole(user) === 'learner' ? 'My Learning' : 'Dashboard';
+  $('#mmLoginBtn').onclick = ()=> { $('#mobile-menu').classList.remove('open'); document.body.style.overflow='auto'; openUserDestination(); };
+  $('#mmJoinBtn').textContent = 'My Account';
+  $('#mmJoinBtn').onclick = ()=> { $('#mobile-menu').classList.remove('open'); document.body.style.overflow='auto'; if(!Guards.routeUserByRole(user)) enterDashboard(user); };
+}
+
+function handleAuthenticatedNavigation(user){
+  setAuthButtonsLoggedIn(user);
+  const role = Auth.getEffectiveRole(user);
+  if(role === 'admin'){
+    showAuthSuccess('Welcome back!', 'Redirecting you to the admin panel...');
+    setTimeout(()=>{ closeModal('#authModal'); window.location.href = 'admin.html'; }, 800);
+    return;
+  }
+  if(role === 'instructor'){
+    showAuthSuccess('Welcome back!', 'Redirecting you to the educator panel...');
+    setTimeout(()=>{ closeModal('#authModal'); window.location.href = 'educator.html'; }, 800);
+    return;
+  }
+  if(pendingCourseActionId){
+    const targetCourseId = pendingCourseActionId;
+    pendingCourseActionId = null;
+    showAuthSuccess('Welcome back!', 'Returning to your selected course...');
+    setTimeout(()=>{ closeModal('#authModal'); openCourseModal(targetCourseId); }, 700);
+    return;
+  }
+  showAuthSuccess('Welcome back!', 'Redirecting you to My Learning...');
+  setTimeout(()=>{ closeModal('#authModal'); window.location.href = 'my-learning.html'; }, 800);
+}
+
+$('#signupForm').addEventListener('submit', async (e)=>{
   e.preventDefault();
-  const name = $('#signupName').value.trim();
+  const username = $('#signupUsername').value.trim();
+  const displayName = $('#signupName').value.trim();
   const email = $('#signupEmail').value.trim().toLowerCase();
+  const role = $('#signupRole').value;
   const password = $('#signupPassword').value;
+  const passwordConfirm = $('#signupPasswordConfirm').value;
   const errorEl = $('#signupError');
-  const users = getUsers();
-  if(!name || !email || password.length < 6){
-    errorEl.textContent = 'Please fill all fields correctly (password min 6 chars).';
+  const submitBtn = $('#signupForm button[type="submit"]');
+
+  if(!username || !displayName || !email){
+    errorEl.textContent = 'Please fill in username, display name, and email.';
     errorEl.style.display = 'block'; return;
   }
-  if(users.find(u=>u.email===email)){
-    errorEl.textContent = 'An account with this email already exists.';
+  if(password.length < 8){
+    errorEl.textContent = 'Password must be at least 8 characters long.';
     errorEl.style.display = 'block'; return;
   }
+  if(password !== passwordConfirm){
+    errorEl.textContent = 'Passwords do not match.';
+    errorEl.style.display = 'block'; return;
+  }
+  if(role !== 'learner' && role !== 'instructor'){
+    errorEl.textContent = 'Account type must be Learner or Instructor.';
+    errorEl.style.display = 'block'; return;
+  }
+
   errorEl.style.display = 'none';
-  users.push({name,email,password});
-  saveUsers(users);
-  lsSet('texa_current_user', {name, email});
-  showAuthSuccess('Account created!', 'Redirecting you to your dashboard...');
-  setTimeout(()=>{ closeModal('#authModal'); enterDashboard({name,email}); }, 1600);
+  submitBtn.disabled = true;
+  try {
+    const res = await Auth.register({
+      username,
+      email,
+      display_name: displayName,
+      role,
+      password,
+      password_confirm: passwordConfirm
+    });
+    const verifiedUser = (await Auth.fetchMe()) || res.user;
+    setAuthButtonsLoggedIn(verifiedUser);
+    const effectiveRole = Auth.getEffectiveRole(verifiedUser);
+    showAuthSuccess(
+      'Account created!',
+      effectiveRole === 'instructor' ? 'Redirecting you to the educator panel...' : 'Redirecting you to your learner dashboard...'
+    );
+    setTimeout(()=>{
+      closeModal('#authModal');
+      if(!Guards.routeUserByRole(verifiedUser)){
+        enterDashboard(verifiedUser);
+      }
+    }, 900);
+  } catch (err) {
+    errorEl.textContent = (err && err.message) ? err.message : 'Unable to create account.';
+    errorEl.style.display = 'block';
+  } finally {
+    submitBtn.disabled = false;
+  }
 });
 
-$('#loginForm').addEventListener('submit', (e)=>{
+$('#loginForm').addEventListener('submit', async (e)=>{
   e.preventDefault();
-  const email = $('#loginEmail').value.trim().toLowerCase();
+  const identifier = $('#loginEmail').value.trim();
   const password = $('#loginPassword').value;
   const errorEl = $('#loginError');
-  const users = getUsers();
-  const user = users.find(u=> u.email===email && u.password===password);
-  if(!user){
-    errorEl.textContent = 'Invalid email or password.';
+  const submitBtn = $('#loginForm button[type="submit"]');
+
+  if(!identifier || !password){
+    errorEl.textContent = 'Please enter your username/email and password.';
     errorEl.style.display = 'block'; return;
   }
+
   errorEl.style.display = 'none';
-  lsSet('texa_current_user', {name:user.name, email:user.email});
-  showAuthSuccess('Welcome back!', 'Redirecting you to your dashboard...');
-  setTimeout(()=>{ closeModal('#authModal'); enterDashboard(user); }, 1400);
+  submitBtn.disabled = true;
+  try {
+    const user = await Auth.login({ username: identifier, password });
+    if(!user){
+      throw new Error('Could not load user profile after login.');
+    }
+    handleAuthenticatedNavigation(user);
+  } catch (err) {
+    errorEl.textContent = (err && err.message) ? err.message : 'Invalid username or password.';
+    errorEl.style.display = 'block';
+  } finally {
+    submitBtn.disabled = false;
+  }
 });
 
 $('#forgotForm').addEventListener('submit', (e)=>{
   e.preventDefault();
-  showAuthSuccess('Reset link sent!', 'Check your inbox for further instructions.');
+  showAuthSuccess('Coming soon', 'Self-service password reset will be enabled in a future update.');
   setTimeout(()=> switchAuthTab('login'), 1800);
 });
 
@@ -2285,32 +2640,106 @@ function showAuthSuccess(title, msg){
   $('#authSuccessMsg').textContent = msg;
 }
 
-/* Auto-login on page load if a session exists */
-document.addEventListener('DOMContentLoaded', ()=>{
-  const user = lsGet('texa_current_user', null);
-  if(user){ /* stay on main site, but nav shows quick access */
-    $('#loginNavBtn').textContent = 'Dashboard';
-    $('#loginNavBtn').onclick = ()=> enterDashboard(user);
-    $('#joinNavBtn').textContent = 'My Account';
-    $('#joinNavBtn').onclick = ()=> enterDashboard(user);
-    $('#mmLoginBtn').textContent = 'Dashboard';
-    $('#mmLoginBtn').onclick = ()=> { $('#mobile-menu').classList.remove('open'); document.body.style.overflow='auto'; enterDashboard(user); };
-    $('#mmJoinBtn').textContent = 'My Account';
-    $('#mmJoinBtn').onclick = ()=> { $('#mobile-menu').classList.remove('open'); document.body.style.overflow='auto'; enterDashboard(user); };
+/* Verify existing backend session on page load */
+document.addEventListener('DOMContentLoaded', async ()=>{
+  setAuthButtonsLoggedOut();
+  const params = new URLSearchParams(window.location.search);
+  const errParam = params.get('error');
+  if(errParam === 'forbidden_educator'){
+    showToast('Instructor account required to open the Educator Panel.', 'fa-shield-halved');
+  } else if(errParam === 'forbidden_admin'){
+    showToast('Administrator privileges are required to open the Admin Panel.', 'fa-shield-halved');
+  }
+
+  if(Auth.hasSessionToken()){
+    const user = await Auth.fetchMe();
+    if(user){
+      setAuthButtonsLoggedIn(user);
+      const next = params.get('next');
+      if(next === 'educator.html' && Auth.getEffectiveRole(user) === 'instructor'){
+        window.location.replace('educator.html');
+        return;
+      }
+      if(next === 'admin.html' && Auth.getEffectiveRole(user) === 'admin'){
+        window.location.replace('admin.html');
+        return;
+      }
+      if((next === 'my-learning.html' || next === 'learning.html') && Auth.getEffectiveRole(user) === 'learner'){
+        window.location.replace(next);
+        return;
+      }
+    } else {
+      setAuthButtonsLoggedOut();
+    }
+  }
+
+  if(params.get('auth') === 'login' && !Auth.isAuthenticated()){
+    openAuthModal('login');
   }
 });
 
 /* ------------------------------------------------------------
    14. DASHBOARD
    ------------------------------------------------------------ */
-function enterDashboard(user){
+async function enterDashboard(user){
+  const access = await Guards.requireLearner();
+  if(!access.authorized){
+    const role = Auth.getEffectiveRole(access.user || user);
+    if(role === 'instructor'){
+      window.location.href = 'educator.html';
+      return;
+    }
+    if(role === 'admin'){
+      window.location.href = 'admin.html';
+      return;
+    }
+    setAuthButtonsLoggedOut();
+    openAuthModal('login');
+    showToast('Please log in with a learner account to access the learner dashboard.', 'fa-lock');
+    return;
+  }
+
+  const activeUser = access.user || user;
+  const displayName = (activeUser.display_name || activeUser.username || 'Learner').trim();
   $('#mainSite').style.display = 'none';
   $('#dashboard').classList.add('active');
-  $('#dashUserName').textContent = user.name;
-  $('#dashUserEmail').textContent = user.email;
-  $('#dashWelcomeName').textContent = user.name.split(' ')[0];
-  $('#dashAvatarInitial').textContent = user.name.charAt(0).toUpperCase();
+  $('#dashUserName').textContent = displayName;
+  $('#dashUserEmail').textContent = activeUser.email || '';
+  $('#dashWelcomeName').textContent = displayName.split(' ')[0];
+  $('#dashAvatarInitial').textContent = displayName.charAt(0).toUpperCase();
   window.scrollTo(0,0);
+
+  const listEl = $('#dashMyCoursesList');
+  try {
+    const ml = await EnrollmentsAPI.myLearning();
+    const summary = (ml && ml.summary) || { total_enrollments: 0, active_count: 0, completed_count: 0 };
+    const items = (ml && ml.results) || [];
+    $('#dashEnrolledCount').textContent = summary.total_enrollments || 0;
+    $('#dashActiveCount').textContent = summary.active_count || 0;
+    $('#dashCompletedCount').textContent = summary.completed_count || 0;
+    if(!items.length){
+      listEl.innerHTML = `<p style="color:var(--text-dim);font-size:.9rem;">You haven't enrolled in any courses yet. <a href="#courses" onclick="document.getElementById('dashBackSiteBtn').click();" style="color:var(--orange);font-weight:600;">Explore Courses</a></p>`;
+    } else {
+      listEl.innerHTML = items.map(e=>{
+        const c = e.course || {};
+        const p = e.progress || { progress_percentage: 0, completed_lessons: 0, total_lessons: 0 };
+        const icon = CAT_ICONS[c.category] || 'fa-solid fa-book';
+        return `
+          <div class="my-course-item">
+            <div class="my-course-thumb" style="background:linear-gradient(135deg,#ff6b00,#7a3200);"><i class="${icon}"></i></div>
+            <div class="my-course-info">
+              <h5>${esc(c.title || 'Course')}</h5>
+              <div style="font-size:.76rem;color:var(--text-dim);margin-top:2px;">${p.completed_lessons}/${p.total_lessons} lessons • ${p.progress_percentage}%</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${p.progress_percentage}%;"></div></div>
+            </div>
+            <a href="learning.html?enrollment=${e.id}" class="btn btn-ghost btn-sm">${p.progress_percentage === 100 ? 'Review' : 'Continue'}</a>
+          </div>
+        `;
+      }).join('');
+    }
+  } catch (err) {
+    listEl.innerHTML = `<p style="color:#ff8080;font-size:.88rem;">${esc(err && err.message ? err.message : 'Unable to load enrollments.')}</p>`;
+  }
 }
 function exitDashboard(){
   $('#dashboard').classList.remove('active');
@@ -2318,17 +2747,12 @@ function exitDashboard(){
   window.scrollTo(0,0);
 }
 $('#dashBackSiteBtn').addEventListener('click', exitDashboard);
-$('#dashLogoutBtn').addEventListener('click', ()=>{
-  localStorage.removeItem('texa_current_user');
+$('#dashLogoutBtn').addEventListener('click', async ()=>{
+  await Auth.logout();
   showToast('Logged out successfully', 'fa-right-from-bracket');
-  $('#loginNavBtn').textContent = 'Login'; $('#loginNavBtn').onclick = ()=> openAuthModal('login');
-  $('#joinNavBtn').textContent = 'Join Now'; $('#joinNavBtn').onclick = ()=> openAuthModal('signup');
-  $('#mmLoginBtn').textContent = 'Login'; $('#mmLoginBtn').onclick = ()=> { $('#mobile-menu').classList.remove('open'); document.body.style.overflow='auto'; openAuthModal('login'); };
-  $('#mmJoinBtn').textContent = 'Join Now'; $('#mmJoinBtn').onclick = ()=> { $('#mobile-menu').classList.remove('open'); document.body.style.overflow='auto'; openAuthModal('signup'); };
+  setAuthButtonsLoggedOut();
   exitDashboard();
 });
-$('#dashContinueBtn').addEventListener('click', ()=> openModal('#playerModal'));
-$('#playerOpenBtn').addEventListener('click', ()=> openModal('#playerModal'));
 
 /* ------------------------------------------------------------
    15. NEWSLETTER + CONTACT FORMS + DEMO BOOKING

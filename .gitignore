@@ -1,0 +1,51 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+**/.venv/
+venv/
+ENV/
+
+# SQLite & Django runtime
+*.sqlite3
+*.sqlite3-journal
+**/db.sqlite3
+**/staticfiles/
+**/media/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# IDE & OS temporary files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Database backups
+*.dump
+*.sql
+
+
+Backend/.env
+Backend/.venv/
+Backend/db.sqlite3

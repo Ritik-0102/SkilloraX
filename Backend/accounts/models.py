@@ -9,6 +9,7 @@ class User(AbstractUser):
     email = models.EmailField(unique=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.LEARNER)
     display_name = models.CharField(max_length=120, blank=True)
+    token_version = models.PositiveIntegerField(default=1)
 
     REQUIRED_FIELDS = ["email"]
 

@@ -1,6 +1,8 @@
 import os
+import re
 from pathlib import Path
 from datetime import timedelta
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 import dj_database_url
 
@@ -21,8 +23,10 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "accounts",
+    "courses",
 ]
 
 MIDDLEWARE = [
@@ -50,14 +54,81 @@ TEMPLATES = [{
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DATABASE_URL = os.getenv("DATABASE_URL")
-if DATABASE_URL:
-    DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=600, ssl_require=not DEBUG)}
+USE_SQLITE = os.getenv("USE_SQLITE", "False").lower() == "true"
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+DB_SSLMODE = os.getenv("DB_SSLMODE", "").strip()
+DB_SEARCH_PATH_RAW = os.getenv("DB_SEARCH_PATH", "public").strip()
+DB_SEARCH_PATH_SCHEMAS = [
+    part.strip()
+    for part in DB_SEARCH_PATH_RAW.split(",")
+    if part.strip()
+]
+for schema_name in DB_SEARCH_PATH_SCHEMAS:
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", schema_name):
+        raise ImproperlyConfigured(
+            f"Invalid PostgreSQL schema name in DB_SEARCH_PATH: {schema_name!r}"
+        )
+
+if USE_SQLITE:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+elif DATABASE_URL:
+    is_pooled = "-pooler." in DATABASE_URL
+    default_conn_max_age = "0" if is_pooled else "600"
+    conn_max_age = int(os.getenv("DB_CONN_MAX_AGE", default_conn_max_age))
+    ssl_mode = DB_SSLMODE or "require"
+
+    db_config = dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=conn_max_age,
+        ssl_require=(ssl_mode.lower() != "disable"),
+    )
+    options = dict(db_config.get("OPTIONS") or {})
+    if ssl_mode:
+        options["sslmode"] = ssl_mode
+    if DB_SEARCH_PATH_SCHEMAS and not is_pooled and "options" not in options:
+        options["options"] = f"-c search_path={','.join(DB_SEARCH_PATH_SCHEMAS)}"
+    if options:
+        db_config["OPTIONS"] = options
+
+    DATABASES = {"default": db_config}
 else:
-    DATABASES = {"default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }}
+    DB_NAME = os.getenv("DB_NAME", "").strip()
+    DB_USER = os.getenv("DB_USER", "").strip()
+    DB_PASSWORD = os.getenv("DB_PASSWORD", "")
+    DB_HOST = os.getenv("DB_HOST", "localhost").strip()
+    DB_PORT = os.getenv("DB_PORT", "5432").strip()
+
+    if not DB_NAME or not DB_USER or not DB_PASSWORD:
+        raise ImproperlyConfigured(
+            "PostgreSQL credentials (DB_NAME, DB_USER, DB_PASSWORD) or DATABASE_URL "
+            "must be set in the environment. Set USE_SQLITE=True only for explicit local SQLite fallback."
+        )
+
+    is_pooled = "-pooler." in DB_HOST
+    default_conn_max_age = "0" if is_pooled else "600"
+    db_config = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": DB_NAME,
+        "USER": DB_USER,
+        "PASSWORD": DB_PASSWORD,
+        "HOST": DB_HOST,
+        "PORT": DB_PORT,
+        "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", default_conn_max_age)),
+    }
+    options = {}
+    if DB_SSLMODE:
+        options["sslmode"] = DB_SSLMODE
+    if DB_SEARCH_PATH_SCHEMAS and not is_pooled:
+        options["options"] = f"-c search_path={','.join(DB_SEARCH_PATH_SCHEMAS)}"
+    if options:
+        db_config["OPTIONS"] = options
+
+    DATABASES = {"default": db_config}
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -77,12 +148,14 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CORS_ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv(
-    "CORS_ALLOWED_ORIGINS", "http://127.0.0.1:5500,http://localhost:5500"
+    "CORS_ALLOWED_ORIGINS",
+    "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:3000,http://localhost:3000,https://skillora-x.vercel.app",
 ).split(",") if origin.strip()]
+CORS_ALLOW_CREDENTIALS = True
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "accounts.authentication.SkilloraXJWTAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticatedOrReadOnly",
@@ -97,8 +170,17 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=20),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
+
+# Razorpay Configuration (Test Mode by default; read exclusively from environment)
+RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "").strip()
+RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "").strip()
+RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "").strip()
+RAZORPAY_CURRENCY = os.getenv("RAZORPAY_CURRENCY", "INR").strip().upper() or "INR"
+RAZORPAY_ENABLED = os.getenv("RAZORPAY_ENABLED", "True").lower() == "true"
 
 # Production deployment must set DEBUG=False, a strong SECRET_KEY, correct hosts,
 # HTTPS settings, and secure token storage. Do not commit .env.

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Course Player — SkilloraX</title>
+<meta name="description" content="SkilloraX Course Player — watch video lessons, read guides, access resources, and track progress.">
+<link rel="icon" type="image/jpeg" href="logo.jpeg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root{
+  --orange:#ff6b00; --orange-light:#ff8c3d; --orange-glow: rgba(255,107,0,.45);
+  --black:#0b0b0b; --dark-1:#111113; --dark-2:#17171a;
+  --gray:#8a8a92; --gray-light:#c7c7cf; --white:#f7f7f8;
+  --glass: rgba(255,255,255,.04); --glass-border: rgba(255,255,255,.08);
+  --radius-sm:10px; --radius-md:16px; --radius-lg:22px;
+  --ease: cubic-bezier(.16,.84,.44,1);
+  --font-display:'Poppins', sans-serif; --font-body:'Inter', sans-serif; --font-mono:'Space Grotesk', sans-serif;
+  --bg: var(--black); --surface: var(--dark-1); --surface-2: var(--dark-2);
+  --text: var(--white); --text-dim: var(--gray-light); --border: var(--glass-border);
+  --green:#3ddc84;
+}
+[data-theme="light"]{
+  --bg:#f6f5f3; --surface:#ffffff; --surface-2:#f0efec;
+  --text:#0b0b0b; --text-dim:#5a5a63; --border: rgba(11,11,11,.08); --glass: rgba(11,11,11,.03);
+}
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+body{ background:var(--bg); color:var(--text); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
+a{ color:inherit; text-decoration:none; }
+button{ font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+h1,h2,h3,h4{ font-family:var(--font-display); letter-spacing:-.02em; }
+
+.player-shell{ display:grid; grid-template-columns:340px 1fr; min-height:100vh; visibility:hidden; }
+.player-shell.auth-ready{ visibility:visible; }
+
+.curriculum-sidebar{
+  background:var(--surface); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; height:100vh; position:sticky; top:0; overflow:hidden; z-index:40;
+}
+.sidebar-head{ padding:20px; border-bottom:1px solid var(--border); }
+.brand-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.brand-mini{ display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:700; font-size:.98rem; }
+.brand-mini img{ width:32px; height:32px; border-radius:8px; object-fit:cover; }
+.brand-mini span{ color:var(--orange); }
+.course-title-side{ font-size:1rem; line-height:1.35; margin-bottom:12px; }
+.prog-meta{ display:flex; justify-content:space-between; font-size:.77rem; color:var(--text-dim); margin-bottom:6px; }
+.progress-bar{ width:100%; height:7px; background:var(--surface-2); border-radius:10px; overflow:hidden; }
+.progress-fill{ height:100%; background:linear-gradient(90deg,var(--orange),#ffcf9d); border-radius:10px; transition:width .35s var(--ease); }
+
+.sidebar-scroll{ flex:1; overflow-y:auto; padding:12px; }
+.sec-block{ border:1px solid var(--border); border-radius:12px; margin-bottom:10px; overflow:hidden; background:var(--bg); }
+.sec-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; background:var(--surface-2); cursor:pointer; font-size:.86rem; font-weight:600; }
+.sec-head i{ color:var(--orange); font-size:.78rem; transition:transform .25s; }
+.sec-block.collapsed .sec-head i.chev{ transform:rotate(-90deg); }
+.sec-block.collapsed .sec-lessons{ display:none; }
+.sec-lessons{ padding:6px; }
+.les-item{
+  width:100%; text-align:left; display:flex; align-items:center; gap:10px;
+  padding:10px 10px; border-radius:9px; font-size:.83rem; color:var(--text-dim); transition:.2s;
+}
+.les-item:hover{ background:var(--glass); color:var(--text); }
+.les-item.active{ background:rgba(255,107,0,.14); color:var(--orange); font-weight:600; }
+.les-item .done-ico{ color:var(--green); margin-left:auto; flex-shrink:0; }
+.les-item .lock-ico{ color:var(--gray); margin-left:auto; flex-shrink:0; font-size:.75rem; }
+
+.player-main{ padding:26px 36px 60px; min-width:0; display:flex; flex-direction:column; }
+.player-topbar{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:24px; flex-wrap:wrap; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; border-radius:100px; font-weight:600; font-size:.84rem; transition:transform .25s var(--ease); white-space:nowrap; }
+.btn-primary{ background:linear-gradient(135deg,var(--orange),#e05e00); color:#0b0b0b; box-shadow:0 8px 24px -6px var(--orange-glow); }
+.btn-primary:hover{ transform:translateY(-2px); }
+.btn-ghost{ background:var(--glass); border:1px solid var(--border); color:var(--text); }
+.btn-ghost:hover{ border-color:var(--orange); color:var(--orange); }
+.btn-green{ background:rgba(61,220,132,.14); border:1px solid rgba(61,220,132,.4); color:var(--green); }
+.btn[disabled]{ opacity:.4; pointer-events:none; }
+.icon-btn{ width:40px; height:40px; border-radius:50%; background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; }
+
+.lesson-header{ margin-bottom:20px; }
+.lesson-crumb{ font-family:var(--font-mono); font-size:.74rem; color:var(--orange); text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; }
+.lesson-header h1{ font-size:1.65rem; margin-bottom:8px; }
+.lesson-desc{ color:var(--text-dim); font-size:.92rem; line-height:1.65; }
+
+.stage-card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; margin-bottom:24px; }
+.video-wrap{ aspect-ratio:16/9; background:#000; position:relative; }
+.video-wrap iframe, .video-wrap video{ width:100%; height:100%; border:none; display:block; }
+.video-fallback{ aspect-ratio:16/9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:30px; text-align:center; color:var(--text-dim); }
+
+.text-lesson-body{ padding:32px; line-height:1.78; font-size:.96rem; color:var(--text-dim); }
+.text-lesson-body h2, .text-lesson-body h3, .text-lesson-body h4{ color:var(--text); margin:18px 0 10px; }
+.text-lesson-body p{ margin-bottom:14px; }
+.text-lesson-body ul{ margin:0 0 14px 22px; list-style:disc; }
+.text-lesson-body li{ margin-bottom:6px; }
+.text-lesson-body pre{ background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:16px; overflow-x:auto; margin:14px 0; font-family:var(--font-mono); font-size:.84rem; color:#ffcf9d; }
+.text-lesson-body code{ background:var(--surface-2); padding:2px 6px; border-radius:6px; font-family:var(--font-mono); font-size:.86em; color:var(--orange); }
+.text-lesson-body pre code{ background:none; padding:0; color:inherit; }
+
+.resource-card{ padding:36px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+.resource-info{ display:flex; align-items:center; gap:16px; }
+.resource-ico{ width:56px; height:56px; border-radius:16px; background:rgba(255,107,0,.14); color:var(--orange); display:flex; align-items:center; justify-content:center; font-size:1.4rem; }
+
+.player-controls{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding-top:8px; }
+.nav-pair{ display:flex; gap:10px; flex-wrap:wrap; }
+
+#toast-container{ position:fixed; bottom:24px; right:24px; z-index:4000; display:flex; flex-direction:column; gap:10px; }
+.toast{ background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--orange); border-radius:12px; padding:14px 18px; display:flex; align-items:center; gap:10px; font-size:.85rem; transform:translateX(120%); transition:.4s var(--ease); }
+.toast.show{ transform:translateX(0); }
+
+.mobile-toggle{ display:none; }
+@media (max-width:960px){
+  .player-shell{ grid-template-columns:1fr; }
+  .curriculum-sidebar{ position:fixed; left:0; top:0; width:310px; transform:translateX(-100%); transition:transform .35s var(--ease); }
+  .curriculum-sidebar.open{ transform:translateX(0); }
+  .mobile-toggle{ display:flex; }
+  .player-main{ padding:20px 16px 50px; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="player-shell">
+  <aside class="curriculum-sidebar" id="playerSidebar">
+    <div class="sidebar-head">
+      <div class="brand-row">
+        <a href="index.html" class="brand-mini"><img src="logo.jpeg" alt="SkilloraX">Skillora<span>X</span></a>
+        <a href="my-learning.html" style="font-size:.78rem;color:var(--orange);font-weight:600;">My Learning</a>
+      </div>
+      <h3 class="course-title-side" id="sideCourseTitle">Loading course...</h3>
+      <div id="progressMetaWrap">
+        <div class="prog-meta">
+          <span id="progCounts">0 / 0 lessons</span>
+          <span id="progPercent">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%;"></div></div>
+      </div>
+    </div>
+    <div class="sidebar-scroll" id="sidebarSections"></div>
+  </aside>
+
+  <main class="player-main">
+    <div class="player-topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="icon-btn mobile-toggle" id="sidebarToggleBtn"><i class="fa-solid fa-bars"></i></button>
+        <a href="my-learning.html" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back to My Learning</a>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle theme"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+      </div>
+    </div>
+
+    <div class="lesson-header">
+      <div class="lesson-crumb" id="lessonCrumb">Course Content</div>
+      <h1 id="lessonTitle">Select a lesson</h1>
+      <p class="lesson-desc" id="lessonDesc"></p>
+    </div>
+
+    <div class="stage-card" id="lessonStage">
+      <div style="padding:48px;text-align:center;color:var(--text-dim);">Loading lesson content...</div>
+    </div>
+
+    <div class="player-controls">
+      <div class="nav-pair">
+        <button class="btn btn-ghost" id="prevLessonBtn" disabled><i class="fa-solid fa-arrow-left"></i> Previous Lesson</button>
+        <button class="btn btn-ghost" id="nextLessonBtn" disabled>Next Lesson <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+      <button class="btn btn-primary" id="completeLessonBtn" style="display:none;"><i class="fa-solid fa-check"></i> Mark as Complete</button>
+    </div>
+  </main>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/guards.js"></script>
+<script>
+(async function(){
+"use strict";
+
+function $(s,c){ return (c||document).querySelector(s); }
+function $all(s,c){ return Array.from((c||document).querySelectorAll(s)); }
+const esc = window.SkilloraXAPI.escapeHtml;
+const CoursesAPI = window.SkilloraXAPI.courses;
+const EnrollmentsAPI = window.SkilloraXAPI.enrollments;
+
+function showToast(msg, icon){
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<i class="fa-solid ${icon||'fa-circle-check'}" style="color:var(--orange);"></i><span>${esc(msg)}</span>`;
+  $('#toast-container').appendChild(el);
+  requestAnimationFrame(()=> el.classList.add('show'));
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=> el.remove(), 400); }, 3200);
+}
+
+// Theme sync
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  $('#themeIcon').className = theme==='light' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  try{ localStorage.setItem('texa_theme', JSON.stringify(theme)); }catch(e){}
+}
+let currentTheme = 'dark';
+try{ const t = localStorage.getItem('texa_theme'); if(t) currentTheme = JSON.parse(t); }catch(e){}
+applyTheme(currentTheme);
+$('#themeToggleBtn').addEventListener('click', ()=>{
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  applyTheme(currentTheme);
+});
+$('#sidebarToggleBtn').addEventListener('click', ()=> $('#playerSidebar').classList.toggle('open'));
+
+function sanitizeHttpUrl(raw){
+  if(!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    if(parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href;
+    return null;
+  } catch (_e) {
+    return null;
+  }
+}
+
+function getEmbedUrl(raw){
+  const safe = sanitizeHttpUrl(raw);
+  if(!safe) return { kind: 'invalid', url: null };
+  try {
+    const u = new URL(safe);
+    const host = u.hostname.replace(/^www\./, '').toLowerCase();
+    if(host === 'youtube.com' || host === 'm.youtube.com'){
+      const v = u.searchParams.get('v');
+      if(v && /^[A-Za-z0-9_-]{6,20}$/.test(v)) return { kind: 'iframe', url: `https://www.youtube.com/embed/${v}` };
+      if(u.pathname.startsWith('/embed/')) return { kind: 'iframe', url: safe };
+    }
+    if(host === 'youtu.be'){
+      const id = u.pathname.replace('/', '').trim();
+      if(id && /^[A-Za-z0-9_-]{6,20}$/.test(id)) return { kind: 'iframe', url: `https://www.youtube.com/embed/${id}` };
+    }
+    if(host === 'vimeo.com'){
+      const id = u.pathname.replace('/', '').trim();
+      if(/^\d+$/.test(id)) return { kind: 'iframe', url: `https://player.vimeo.com/video/${id}` };
+    }
+    if(/\.(mp4|webm|ogg)(\?.*)?$/i.test(u.pathname)){
+      return { kind: 'video', url: safe };
+    }
+    return { kind: 'unsupported', url: safe };
+  } catch (_e) {
+    return { kind: 'invalid', url: null };
+  }
+}
+
+function renderSafeFormattedText(rawText){
+  const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+  let html = '';
+  let inList = false;
+  let inCode = false;
+  let codeLines = [];
+
+  function inlineFormat(line){
+    const escaped = esc(line);
+    return escaped.replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+
+  function closeList(){
+    if(inList){ html += '</ul>'; inList = false; }
+  }
+
+  for(const line of lines){
+    if(line.trim().startsWith('```')){
+      closeList();
+      if(inCode){
+        html += `<pre><code>${esc(codeLines.join('\n'))}</code></pre>`;
+        codeLines = [];
+        inCode = false;
+      } else {
+        inCode = true;
+      }
+      continue;
+    }
+    if(inCode){
+      codeLines.push(line);
+      continue;
+    }
+    const trimmed = line.trim();
+    if(!trimmed){
+      closeList();
+      continue;
+    }
+    if(trimmed.startsWith('### ')){
+      closeList();
+      html += `<h4>${inlineFormat(trimmed.slice(4))}</h4>`;
+    } else if(trimmed.startsWith('## ')){
+      closeList();
+      html += `<h3>${inlineFormat(trimmed.slice(3))}</h3>`;
+    } else if(trimmed.startsWith('# ')){
+      closeList();
+      html += `<h2>${inlineFormat(trimmed.slice(2))}</h2>`;
+    } else if(trimmed.startsWith('- ') || trimmed.startsWith('* ')){
+      if(!inList){ html += '<ul>'; inList = true; }
+      html += `<li>${inlineFormat(trimmed.slice(2))}</li>`;
+    } else {
+      closeList();
+      html += `<p>${inlineFormat(trimmed)}</p>`;
+    }
+  }
+  closeList();
+  if(inCode && codeLines.length){
+    html += `<pre><code>${esc(codeLines.join('\n'))}</code></pre>`;
+  }
+  return html || '<p>No written content available for this lesson.</p>';
+}
+
+const params = new URLSearchParams(window.location.search);
+const enrollmentId = params.get('enrollment');
+const previewCourseId = params.get('previewCourse');
+const requestedLessonId = params.get('lesson') ? Number(params.get('lesson')) : null;
+
+let isPreviewMode = false;
+let courseData = null;
+let sectionsData = [];
+let flatLessons = [];
+let completedSet = new Set();
+let activeLessonId = null;
+
+if(enrollmentId){
+  const access = await window.SkilloraXGuards.requireLearner();
+  if(!access.authorized){
+    const role = window.SkilloraXAuth.getEffectiveRole(access.user);
+    if(role === 'instructor'){ window.location.replace('educator.html'); return; }
+    if(role === 'admin'){ window.location.replace('admin.html'); return; }
+    window.SkilloraXAuth.clearSession();
+    window.location.replace(`index.html?auth=login&next=${encodeURIComponent('learning.html?enrollment=' + enrollmentId)}`);
+    return;
+  }
+
+  try {
+    const data = await EnrollmentsAPI.getCurriculum(enrollmentId);
+    courseData = data.course;
+    sectionsData = data.sections || [];
+    updateProgressUI(data.progress || {});
+    const targetId = requestedLessonId || (data.progress && data.progress.last_accessed_lesson_id);
+    buildFlatLessons();
+    $('.player-shell').classList.add('auth-ready');
+    if(flatLessons.length){
+      const initial = flatLessons.find(l=> l.id === targetId) || flatLessons[0];
+      await openLesson(initial.id);
+    } else {
+      renderEmptyCourse();
+    }
+  } catch (err) {
+    window.location.replace('my-learning.html');
+    return;
+  }
+} else if(previewCourseId){
+  isPreviewMode = true;
+  try {
+    const data = await CoursesAPI.getCurriculum(previewCourseId);
+    if(data.is_enrolled && data.enrollment_id){
+      window.location.replace(`learning.html?enrollment=${data.enrollment_id}${requestedLessonId ? '&lesson=' + requestedLessonId : ''}`);
+      return;
+    }
+    courseData = data.course;
+    sectionsData = data.sections || [];
+    $('#progressMetaWrap').innerHTML = `<span style="font-size:.78rem;color:var(--orange);">Free Preview Mode — Enroll for full access</span>`;
+    buildFlatLessons();
+    $('.player-shell').classList.add('auth-ready');
+    const previewable = flatLessons.find(l=> l.id === requestedLessonId && l.is_preview) || flatLessons.find(l=> l.is_preview);
+    if(previewable){
+      await openLesson(previewable.id);
+    } else {
+      renderEmptyCourse('This course has no free preview lessons. Enroll from the course page to access all lessons.');
+    }
+  } catch (_err) {
+    window.location.replace('index.html#courses');
+    return;
+  }
+} else {
+  window.location.replace('my-learning.html');
+  return;
+}
+
+function buildFlatLessons(){
+  flatLessons = [];
+  sectionsData.forEach((sec, sIdx)=>{
+    (sec.lessons || []).forEach((les)=>{
+      flatLessons.push(Object.assign({}, les, { sectionTitle: sec.title, sectionIndex: sIdx + 1 }));
+    });
+  });
+  $('#sideCourseTitle').textContent = (courseData && courseData.title) || 'Course';
+}
+
+function updateProgressUI(prog){
+  const total = prog.total_lessons || 0;
+  const done = prog.completed_lessons || 0;
+  const pct = prog.progress_percentage || 0;
+  completedSet = new Set(prog.completed_lesson_ids || []);
+  $('#progCounts').textContent = `${done} / ${total} lessons`;
+  $('#progPercent').textContent = `${pct}%`;
+  $('#progFill').style.width = `${pct}%`;
+}
+
+function renderSidebar(){
+  const lIcon = { video: 'fa-solid fa-circle-play', text: 'fa-solid fa-file-lines', resource: 'fa-solid fa-paperclip' };
+  const wrap = $('#sidebarSections');
+  wrap.innerHTML = sectionsData.map((sec, sIdx)=>{
+    const lessons = sec.lessons || [];
+    const items = lessons.map(les=>{
+      const accessible = !isPreviewMode || les.is_preview;
+      const isDone = completedSet.has(les.id);
+      const isActive = les.id === activeLessonId;
+      return `
+        <button type="button" class="les-item ${isActive ? 'active' : ''}" data-lesson-id="${les.id}" ${accessible ? '' : 'disabled'}>
+          <i class="${lIcon[les.lesson_type] || 'fa-solid fa-book'}"></i>
+          <span style="flex:1;">${esc(les.title)}</span>
+          ${isDone ? '<i class="fa-solid fa-circle-check done-ico"></i>' : (!accessible ? '<i class="fa-solid fa-lock lock-ico"></i>' : '')}
+        </button>
+      `;
+    }).join('') || `<p style="font-size:.78rem;color:var(--text-dim);padding:8px;">No lessons yet.</p>`;
+
+    return `
+      <div class="sec-block" data-sec-id="${sec.id}">
+        <div class="sec-head">
+          <span>Section ${sIdx + 1}: ${esc(sec.title)}</span>
+          <i class="fa-solid fa-chevron-down chev"></i>
+        </div>
+        <div class="sec-lessons">${items}</div>
+      </div>
+    `;
+  }).join('');
+
+  $all('.sec-head', wrap).forEach(head=>{
+    head.addEventListener('click', ()=> head.closest('.sec-block').classList.toggle('collapsed'));
+  });
+  $all('.les-item[data-lesson-id]', wrap).forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const lid = Number(btn.dataset.lessonId);
+      $('#playerSidebar').classList.remove('open');
+      openLesson(lid);
+    });
+  });
+}
+
+function renderEmptyCourse(msg){
+  renderSidebar();
+  $('#lessonTitle').textContent = (courseData && courseData.title) || 'Course';
+  $('#lessonDesc').textContent = '';
+  $('#lessonStage').innerHTML = `<div style="padding:48px;text-align:center;color:var(--text-dim);">${esc(msg || 'No lessons have been published in this course yet.')}</div>`;
+}
+
+async function openLesson(lessonId){
+  activeLessonId = lessonId;
+  renderSidebar();
+
+  let lesson = flatLessons.find(l=> l.id === lessonId);
+  let isCompleted = completedSet.has(lessonId);
+
+  if(!isPreviewMode){
+    try {
+      const data = await EnrollmentsAPI.getLesson(enrollmentId, lessonId);
+      if(data && data.lesson) lesson = Object.assign({}, lesson, data.lesson);
+      isCompleted = Boolean(data && data.is_completed);
+      if(data && data.progress) updateProgressUI(data.progress);
+      renderSidebar();
+    } catch (err) {
+      $('#lessonStage').innerHTML = `<div style="padding:44px;text-align:center;color:#ff8080;">${esc(err && err.message ? err.message : 'Unable to load lesson.')}</div>`;
+      return;
+    }
+  } else {
+    if(!lesson || !lesson.is_preview){
+      $('#lessonStage').innerHTML = `<div style="padding:44px;text-align:center;color:var(--text-dim);">Enroll in this course to unlock this lesson.</div>`;
+      return;
+    }
+  }
+
+  $('#lessonCrumb').textContent = `Section ${lesson.sectionIndex || 1} • ${lesson.sectionTitle || ''} • ${lesson.lesson_type_label || lesson.lesson_type}`;
+  $('#lessonTitle').textContent = lesson.title || '';
+  $('#lessonDesc').textContent = lesson.description || '';
+
+  const stage = $('#lessonStage');
+  if(lesson.lesson_type === 'video'){
+    const embed = getEmbedUrl(lesson.video_url);
+    if(embed.kind === 'iframe'){
+      stage.innerHTML = `<div class="video-wrap"><iframe src="${esc(embed.url)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+    } else if(embed.kind === 'video'){
+      stage.innerHTML = `<div class="video-wrap"><video controls src="${esc(embed.url)}"></video></div>`;
+    } else if(embed.kind === 'unsupported' && embed.url){
+      stage.innerHTML = `<div class="video-fallback"><i class="fa-solid fa-film" style="font-size:2.4rem;color:var(--orange);"></i><p>Embedded playback is not supported for this video host.</p><a href="${esc(embed.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open Video in New Tab</a></div>`;
+    } else {
+      stage.innerHTML = `<div class="video-fallback"><i class="fa-solid fa-triangle-exclamation" style="font-size:2.2rem;color:var(--orange);"></i><p>No valid video URL is available for this lesson.</p></div>`;
+    }
+  } else if(lesson.lesson_type === 'text'){
+    stage.innerHTML = `<div class="text-lesson-body">${renderSafeFormattedText(lesson.content)}</div>`;
+  } else {
+    const safeRes = sanitizeHttpUrl(lesson.resource_url);
+    stage.innerHTML = `
+      <div class="resource-card">
+        <div class="resource-info">
+          <div class="resource-ico"><i class="fa-solid fa-file-arrow-down"></i></div>
+          <div>
+            <h3>${esc(lesson.title)}</h3>
+            <p style="color:var(--text-dim);font-size:.88rem;margin-top:4px;">${esc(lesson.description || 'External downloadable or reference resource for this lesson.')}</p>
+          </div>
+        </div>
+        ${safeRes ? `<a href="${esc(safeRes)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open Resource</a>` : `<span style="color:#ff8080;">Invalid resource URL</span>`}
+      </div>
+    `;
+  }
+
+  // Navigation buttons
+  const accessibleList = isPreviewMode ? flatLessons.filter(l=> l.is_preview) : flatLessons;
+  const idx = accessibleList.findIndex(l=> l.id === lessonId);
+  const prev = idx > 0 ? accessibleList[idx - 1] : null;
+  const next = (idx >= 0 && idx < accessibleList.length - 1) ? accessibleList[idx + 1] : null;
+  $('#prevLessonBtn').disabled = !prev;
+  $('#nextLessonBtn').disabled = !next;
+  $('#prevLessonBtn').onclick = prev ? ()=> openLesson(prev.id) : null;
+  $('#nextLessonBtn').onclick = next ? ()=> openLesson(next.id) : null;
+
+  // Completion button
+  const compBtn = $('#completeLessonBtn');
+  if(isPreviewMode){
+    compBtn.style.display = 'none';
+  } else {
+    compBtn.style.display = 'inline-flex';
+    updateCompleteButton(isCompleted);
+    compBtn.onclick = ()=> toggleLessonCompletion(lessonId, !completedSet.has(lessonId));
+  }
+}
+
+function updateCompleteButton(isCompleted){
+  const btn = $('#completeLessonBtn');
+  if(isCompleted){
+    btn.className = 'btn btn-green';
+    btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Completed (Mark Incomplete)';
+  } else {
+    btn.className = 'btn btn-primary';
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Mark as Complete';
+  }
+}
+
+async function toggleLessonCompletion(lessonId, completed){
+  const btn = $('#completeLessonBtn');
+  btn.disabled = true;
+  try {
+    const res = await EnrollmentsAPI.completeLesson(enrollmentId, lessonId, completed);
+    if(res && res.progress) updateProgressUI(res.progress);
+    updateCompleteButton(Boolean(res && res.is_completed));
+    renderSidebar();
+    if(res && res.enrollment_status === 'completed'){
+      showToast('Congratulations! You completed 100% of this course!', 'fa-award');
+    } else {
+      showToast(res && res.message ? res.message : 'Progress updated.', 'fa-circle-check');
+    }
+  } catch (err) {
+    showToast(err && err.message ? err.message : 'Unable to update progress.', 'fa-triangle-exclamation');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+})();
+</script>
+</body>
+</html>
