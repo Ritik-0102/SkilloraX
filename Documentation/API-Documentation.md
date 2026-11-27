@@ -21,12 +21,22 @@ This document describes the **currently implemented** endpoints in `Backend/` an
 
 ### 1. Health Check
 - **URL:** `GET /api/health/`
-- **Authentication:** None (`AllowAny`, `authentication_classes = []`)
-- **Response (`200 OK`):**
+- **Authentication & Throttling:** None (`AllowAny`, `authentication_classes = []`, `throttle_classes = []`)
+- **Behavior:** Executes a lightweight `SELECT 1;` check against the active PostgreSQL database connection without exposing credentials, hostnames, or exception details.
+- **Response (`200 OK` when healthy):**
   ```json
   {
     "status": "ok",
-    "service": "SkilloraX API"
+    "service": "SkilloraX API",
+    "database": "connected"
+  }
+  ```
+- **Response (`503 Service Unavailable` when database is unreachable):**
+  ```json
+  {
+    "status": "degraded",
+    "service": "SkilloraX API",
+    "database": "unavailable"
   }
   ```
 

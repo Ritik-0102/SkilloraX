@@ -1,4 +1,7 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
+from django.db import OperationalError
 from django.test import TestCase
 from rest_framework.test import APIClient
 
@@ -27,6 +30,15 @@ class AuthenticationTests(TestCase):
         response = self.client.get("/api/health/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["status"], "ok")
+        self.assertEqual(response.data["database"], "connected")
+
+    @patch("accounts.views.connection.cursor", side_effect=OperationalError("secret_db_uri_must_not_leak"))
+    def test_health_endpoint_returns_503_when_database_unavailable(self, _mock_cursor):
+        response = self.client.get("/api/health/")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.data["status"], "degraded")
+        self.assertEqual(response.data["database"], "unavailable")
+        self.assertNotIn("secret_db_uri_must_not_leak", str(response.data))
 
     def test_register_learner_and_access_me(self):
         response = self._register_user("learner1", "learner1@example.com", role="learner")

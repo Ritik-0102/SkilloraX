@@ -607,6 +607,10 @@ def _apply_webhook_event(event_type, payload):
     return {"applied": False}
 
 
+def _fmt_money(val):
+    return str(Decimal(val or Decimal("0.00")).quantize(Decimal("0.01")))
+
+
 def get_instructor_earnings_overview(instructor):
     """Compute verified captured revenue and enrollments strictly for courses owned by instructor."""
     captured_qs = Payment.objects.filter(
@@ -662,10 +666,10 @@ def get_instructor_earnings_overview(instructor):
                 "title": course.title,
                 "status": course.status,
                 "status_label": course.get_status_display(),
-                "price": str(course.price),
+                "price": _fmt_money(course.price),
                 "successful_enrollments": enrollment_counts.get(course.id, 0),
                 "captured_payments": pstat.get("paid_cnt", 0),
-                "estimated_revenue": str(est_revenue),
+                "estimated_revenue": _fmt_money(est_revenue),
             }
         )
 
@@ -676,10 +680,10 @@ def get_instructor_earnings_overview(instructor):
 
     return {
         "summary": {
-            "this_month": str(this_month_revenue),
-            "all_time": str(all_time_revenue),
-            "pending_payout": str(pending_payout),
-            "paid_out": str(paid_out_revenue),
+            "this_month": _fmt_money(this_month_revenue),
+            "all_time": _fmt_money(all_time_revenue),
+            "pending_payout": _fmt_money(pending_payout),
+            "paid_out": _fmt_money(paid_out_revenue),
             "payouts_implemented": False,
             "payout_status_note": "Not yet paid out — automated instructor payouts are not yet implemented.",
             "currency": "INR",

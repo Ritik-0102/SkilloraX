@@ -7,6 +7,9 @@
   "use strict";
 
   const DEFAULT_LOCAL_API_URL = "http://127.0.0.1:8000";
+  // Set this to your deployed HTTPS backend URL (e.g. "https://<service>.onrender.com")
+  // once the Render Web Service is created, or override via <meta name="skillorax-api-base-url">.
+  const CONFIGURED_PRODUCTION_API_URL = "";
 
   const config = {
     baseUrl: null,
@@ -17,6 +20,7 @@
   let tokenProvider = () => null;
   let refreshHandler = null;
   let unauthorizedHandler = null;
+  let warnedMissingProdUrl = false;
 
   class ApiError extends Error {
     constructor(message, status, data, fieldErrors) {
@@ -26,6 +30,21 @@
       this.data = data || null;
       this.fieldErrors = fieldErrors || {};
     }
+  }
+
+  function isLocalDevelopmentOrigin() {
+    if (typeof global === "undefined" || !global.location) {
+      return true;
+    }
+    const protocol = String(global.location.protocol || "").toLowerCase();
+    const host = String(global.location.hostname || "").toLowerCase();
+    return (
+      protocol === "file:" ||
+      host === "" ||
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1"
+    );
   }
 
   function resolveBaseUrl() {
@@ -39,6 +58,18 @@
       const meta = document.querySelector('meta[name="skillorax-api-base-url"]');
       if (meta && meta.content && meta.content.trim()) {
         return meta.content.trim().replace(/\/+$/, "");
+      }
+    }
+    if (!isLocalDevelopmentOrigin()) {
+      const prodUrl = String(CONFIGURED_PRODUCTION_API_URL || "").trim();
+      if (prodUrl) {
+        return prodUrl.replace(/\/+$/, "");
+      }
+      if (!warnedMissingProdUrl && typeof console !== "undefined" && console.warn) {
+        warnedMissingProdUrl = true;
+        console.warn(
+          "SkilloraXAPI: Production backend URL is not configured. Set CONFIGURED_PRODUCTION_API_URL in js/api.js or <meta name=\"skillorax-api-base-url\"> after deploying the backend."
+        );
       }
     }
     return DEFAULT_LOCAL_API_URL;

@@ -57,7 +57,15 @@
 
 ---
 
-## Milestone 7 — AWS Foundation & Media Storage (Next)
+## Milestone 7 — Render Backend Deployment Preparation (Prepared — Pending User Deployment)
+- Configured production settings in `Backend/config/settings.py` (`DJANGO_DEBUG=False` support, strict `DJANGO_SECRET_KEY` check in production, `DJANGO_ALLOWED_HOSTS` + `RENDER_EXTERNAL_HOSTNAME`, `CSRF_TRUSTED_ORIGINS`, reverse-proxy HTTPS headers, WhiteNoise static files, and stdout logging).
+- Upgraded `GET /api/health/` to verify live database connectivity (`200` `database: "connected"` / `503` `database: "unavailable"`).
+- Added Gunicorn & WhiteNoise to `Backend/requirements.txt`, created `Backend/build.sh`, `Backend/.python-version`, and root `render.yaml`, and prepared configurable production API URL resolution in `Frontend/js/api.js`.
+- Added [Render Deployment](Render-Deployment.md) documentation while keeping architecture portable to AWS EC2 / S3 / CloudFront / IAM / CloudWatch.
+
+---
+
+## Milestone 8 — AWS Foundation & Media Storage (Next)
 - Confirm Free Plan service/region (`ap-south-1`) eligibility and project permissions.
 - Configure AWS Budgets alerts and least-privilege IAM roles.
 - Create private S3 bucket with lifecycle/retention controls.

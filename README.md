@@ -86,5 +86,6 @@ Serve `Frontend/` directly as static files (for example with VS Code Live Server
 - [Architecture](Documentation/Architecture.md)
 - [Database Schema](Documentation/Database-Schema.md)
 - [API Documentation](Documentation/API-Documentation.md)
+- [Render Deployment](Documentation/Render-Deployment.md)
 - [AWS Deployment](Documentation/AWS-Deployment.md)
 - [Project Roadmap](Documentation/Project-Roadmap.md)

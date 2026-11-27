@@ -1,3 +1,4 @@
+from django.db import DatabaseError, connection
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -28,9 +29,31 @@ def issue_tokens_for_user(user):
 class HealthView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
+    throttle_classes = []
 
     def get(self, request):
-        return Response({"status": "ok", "service": "SkilloraX API"})
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1;")
+                cursor.fetchone()
+        except (DatabaseError, Exception):
+            return Response(
+                {
+                    "status": "degraded",
+                    "service": "SkilloraX API",
+                    "database": "unavailable",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        return Response(
+            {
+                "status": "ok",
+                "service": "SkilloraX API",
+                "database": "connected",
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class RegisterView(APIView):

@@ -1,5 +1,6 @@
 import os
 import re
+import sys
 from pathlib import Path
 from datetime import timedelta
 from django.core.exceptions import ImproperlyConfigured
@@ -9,11 +10,27 @@ import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-change-me-before-deployment")
-DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() == "true"
+TESTING = "test" in sys.argv
+DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() == "true"
+
+_raw_secret_key = os.getenv("DJANGO_SECRET_KEY", "").strip()
+if not _raw_secret_key or _raw_secret_key in {"dev-only-change-me-before-deployment", "replace-this-with-a-long-random-secret"}:
+    if DEBUG or TESTING:
+        SECRET_KEY = "dev-only-change-me-before-deployment"
+    else:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set to a strong unique value when DJANGO_DEBUG is False."
+        )
+else:
+    SECRET_KEY = _raw_secret_key
+
 ALLOWED_HOSTS = [host.strip() for host in os.getenv(
     "DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost"
 ).split(",") if host.strip()]
+
+RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -31,6 +48,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -145,6 +163,14 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CORS_ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv(
@@ -152,6 +178,15 @@ CORS_ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv(
     "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:3000,http://localhost:3000,https://skillora-x.vercel.app",
 ).split(",") if origin.strip()]
 CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.getenv(
+    "CSRF_TRUSTED_ORIGINS",
+    "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:3000,http://localhost:3000,http://127.0.0.1:8000,http://localhost:8000,https://skillora-x.vercel.app",
+).split(",") if origin.strip()]
+if RENDER_EXTERNAL_HOSTNAME:
+    render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -182,5 +217,41 @@ RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "").strip()
 RAZORPAY_CURRENCY = os.getenv("RAZORPAY_CURRENCY", "INR").strip().upper() or "INR"
 RAZORPAY_ENABLED = os.getenv("RAZORPAY_ENABLED", "True").lower() == "true"
 
-# Production deployment must set DEBUG=False, a strong SECRET_KEY, correct hosts,
-# HTTPS settings, and secure token storage. Do not commit .env.
+# Portable Reverse-Proxy & Production Security Settings (Render, AWS ALB/EC2, Nginx)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+X_FRAME_OPTIONS = "DENY"
+
+IS_PRODUCTION_RUNTIME = (not DEBUG) and (not TESTING)
+SECURE_SSL_REDIRECT = (
+    os.getenv("DJANGO_SECURE_SSL_REDIRECT", "True" if IS_PRODUCTION_RUNTIME else "False").lower() == "true"
+    if not TESTING
+    else False
+)
+SESSION_COOKIE_SECURE = IS_PRODUCTION_RUNTIME
+CSRF_COOKIE_SECURE = IS_PRODUCTION_RUNTIME
+SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_HSTS_SECONDS", "31536000" if IS_PRODUCTION_RUNTIME else "0"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = IS_PRODUCTION_RUNTIME
+SECURE_HSTS_PRELOAD = False
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "standard": {
+            "format": "[%(asctime)s] %(levelname)s %(name)s: %(message)s",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "standard",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": os.getenv("DJANGO_LOG_LEVEL", "INFO"),
+    },
+}

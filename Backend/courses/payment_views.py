@@ -191,12 +191,12 @@ class AdminPaymentOverviewView(APIView):
             {
                 "course_id": c.id,
                 "title": c.title,
-                "price": str(c.price),
+                "price": str(Decimal(c.price or Decimal("0.00")).quantize(Decimal("0.01"))),
                 "status": c.status,
                 "successful_transactions": c.successful_count,
                 "failed_transactions": c.failed_count,
                 "processing_transactions": c.processing_count,
-                "captured_revenue": str(c.captured_revenue),
+                "captured_revenue": str(Decimal(c.captured_revenue or Decimal("0.00")).quantize(Decimal("0.01"))),
             }
             for c in course_rows
         ]
@@ -207,7 +207,9 @@ class AdminPaymentOverviewView(APIView):
                     "total_successful_transactions": summary["total_successful_transactions"] or 0,
                     "total_failed_transactions": summary["total_failed_transactions"] or 0,
                     "total_processing_transactions": summary["total_processing_transactions"] or 0,
-                    "total_captured_revenue": str(summary["total_captured_revenue"]),
+                    "total_captured_revenue": str(
+                        Decimal(summary["total_captured_revenue"] or Decimal("0.00")).quantize(Decimal("0.01"))
+                    ),
                     "currency": "INR",
                 },
                 "course_breakdown": course_breakdown,

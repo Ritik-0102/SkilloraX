@@ -3,11 +3,12 @@
 This backend powers SkilloraX's authentication, JWT issuance/rotation/revocation, role-enforced dashboard access, course management lifecycle, curriculum (sections/lessons), free enrollments, learning progress tracking, and **Razorpay Test Mode** paid-course checkout/verification/webhooks using **Django 5.2**, **Django REST Framework**, **Simple JWT**, **`razorpay`**, and **PostgreSQL** (`psycopg`). It does **not** yet implement AWS S3 uploads or Skill DNA.
 
 ## Stack
-- Python 3.11+ / Django 5.2
+- Python 3.11+ / Django 5.2 (Render Blueprint targets `3.12.8`)
 - Django REST Framework & Simple JWT (`token_blacklist`)
-- PostgreSQL (`psycopg[binary]`) as the primary database (both local development and cloud deployment)
+- PostgreSQL (`psycopg[binary]`) as the primary database (Neon cloud PostgreSQL via `DATABASE_URL`, local PostgreSQL fallback via `DB_*`)
 - SQLite available only via explicit `USE_SQLITE=True` fallback
 - `django-cors-headers` for the separate vanilla HTML/CSS/JS frontend
+- `gunicorn` & `whitenoise` for production WSGI and static file serving
 
 ## 1. Prerequisites & Environment Variables
 
@@ -28,7 +29,7 @@ Edit `Backend/.env` (never commit `.env`) and configure:
 - `DB_PASSWORD` — PostgreSQL password
 - `DB_HOST` — PostgreSQL host (`localhost` locally)
 - `DB_PORT` — PostgreSQL port (`5432`)
-- Optional cloud variables: `DATABASE_URL`, `DB_SSLMODE=require`, `DB_CONN_MAX_AGE=600`
+- Optional cloud / Neon variables: `DATABASE_URL`, `DB_SSLMODE=require`, `DB_SEARCH_PATH=public`, `DB_CONN_MAX_AGE=0`, `DJANGO_SECURE_SSL_REDIRECT`, `CSRF_TRUSTED_ORIGINS`
 - Explicit local fallback only if PostgreSQL is unavailable: `USE_SQLITE=True`
 - **Razorpay Test Mode variables** (keep Test Mode and Live Mode credentials separate; never expose secrets to frontend):
   - `RAZORPAY_KEY_ID` — Razorpay Test Key ID (`rzp_test_...`)

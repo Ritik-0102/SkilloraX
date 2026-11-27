@@ -1,6 +1,6 @@
 # SkilloraX — AWS Deployment and Cost Guardrails
 
-> **Status:** Planning & guardrails document. No AWS infrastructure has been provisioned or connected to the backend yet.
+> **Status:** Planning & guardrails document. Render deployment preparation is configured cleanly in `render.yaml` and `Backend/build.sh` (see [Render Deployment](Render-Deployment.md)), while AWS infrastructure (S3, CloudFront, EC2, IAM, CloudWatch) remains planned for upcoming milestones and has not been provisioned yet.
 
 ## 1. Account Context and Guardrails
 
